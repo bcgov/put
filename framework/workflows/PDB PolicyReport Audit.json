@@ -1,9 +1,9 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-10-21T23:29:50.903Z",
-    "createdAt": "2026-10-21T23:29:50.903Z",
-    "versionId": "52992888-4118-4148-8db8-1fc0b4dc43ba",
+    "updatedAt": "2026-11-06T22:49:14.937Z",
+    "createdAt": "2026-11-06T22:49:13.134Z",
+    "versionId": "286bd2d4-d4c5-4a43-b869-ed2f9e7432fe",
     "workflowId": "MyLWZYC29Xl3S2SC",
     "nodes": [
       {
@@ -16,7 +16,7 @@
         "typeVersion": 2,
         "position": [
           20704,
-          8288
+          7520
         ]
       },
       {
@@ -34,7 +34,7 @@
         "typeVersion": 4.2,
         "position": [
           20928,
-          8288
+          7520
         ]
       },
       {
@@ -47,7 +47,7 @@
         "typeVersion": 3,
         "position": [
           20256,
-          8192
+          7568
         ]
       },
       {
@@ -60,7 +60,7 @@
         "typeVersion": 3,
         "position": [
           19136,
-          8096
+          7832
         ]
       },
       {
@@ -71,7 +71,7 @@
         "typeVersion": 1,
         "position": [
           18688,
-          8288
+          7832
         ]
       },
       {
@@ -91,7 +91,7 @@
         "typeVersion": 1,
         "position": [
           18688,
-          8096
+          7640
         ]
       },
       {
@@ -104,7 +104,7 @@
         "typeVersion": 2,
         "position": [
           18912,
-          8096
+          7832
         ]
       },
       {
@@ -118,13 +118,13 @@
         "typeVersion": 1,
         "position": [
           19360,
-          7712
+          7760
         ],
         "alwaysOutputData": true
       },
       {
         "parameters": {
-          "command": "=#!/usr/bin/env bash\nset -euo pipefail\n\nCLUSTER='{{ $json.cluster }}'\nexport KUBECONFIG=\"/tmp/pdb-policyreport-${CLUSTER}.kubeconfig\"\ntrap 'rm -f \"$KUBECONFIG\"' EXIT\n\n{{ $json.ocLogin }}\nprintf 'cluster\\tnamespace\\tpolicy\\trule\\tresult\\tmessage\\tresources\\n'\noc get policyreports.wgpolicyk8s.io -A -o json | jq -r --arg cluster \"$CLUSTER\" '\n  .items[] as $pr\n  | ($pr.metadata.namespace // \"-\") as $ns\n  | $pr.results[]?\n  | select((.policy | test(\"^pdb-replicas-\")) and .result == \"fail\")\n  | [\n      $cluster,\n      $ns,\n      .policy,\n      .rule,\n      .result,\n      (.message // \"\" | gsub(\"\\n\"; \" \")),\n      ((.resources // []) | map((.kind // \"?\") + \"/\" + (.name // \"?\")) | join(\",\"))\n    ]\n  | @tsv\n'"
+          "command": "=#!/usr/bin/env bash\nset -euo pipefail\numask 077\n\nCLUSTER='{{ $json.cluster }}'\ncase \"$CLUSTER\" in gold|golddr|silver|klab|clab|emerald|klab2) ;; *) exit 1 ;; esac\naudit_dir=$(mktemp -d /tmp/pdb-policyreport.XXXXXX)\ntrap 'rm -rf \"$audit_dir\"' EXIT\nexport KUBECONFIG=\"$audit_dir/kubeconfig\"\n{{ $json.ocLogin }} >/dev/null\n\noc get policyreports.wgpolicyk8s.io -A -o json | jq '[\n  .items[] as $pr | $pr.results[]?\n  | select((.policy | test(\"^pdb-replicas-\")) and .result == \"fail\")\n  | . as $result\n  | ($pr.scope // $result.resources[0] // {}) as $resource\n  | {namespace: ($resource.namespace // $pr.metadata.namespace),\n     name: $resource.name, kind: $resource.kind, policy, rule,\n     reportTimestamp: $result.timestamp.seconds}\n]' > \"$audit_dir/candidates.json\"\n\n# Reuse the existing login token; keep the curl header out of command arguments.\nprintf 'header = \"Authorization: Bearer %s\"\\n' \"$(oc whoami -t)\" > \"$audit_dir/curl.conf\"\nfor field in pod_disruptions_allowed expected_pods; do\n  metric=\"kube_poddisruptionbudget_status_${field}\"\n  curl --silent --show-error --fail --connect-timeout 10 --max-time 45 \\\n    --config \"$audit_dir/curl.conf\" --get \\\n    \"https://thanos-querier-openshift-monitoring.apps.${CLUSTER}.devops.gov.bc.ca/api/v1/query\" \\\n    --data-urlencode \"query=${metric} and (time() - timestamp(${metric}) < 180)\" \\\n    --data-urlencode 'partial_response=false' \\\n    --data-urlencode 'max_source_resolution=0s' \\\n    --output \"$audit_dir/${field}.json\"\ndone\n\njq -n --arg cluster \"$CLUSTER\" --argjson checkedAt \"$(date +%s)\" \\\n  --slurpfile candidates \"$audit_dir/candidates.json\" \\\n  --slurpfile allowed \"$audit_dir/pod_disruptions_allowed.json\" \\\n  --slurpfile expected \"$audit_dir/expected_pods.json\" \\\n  '($candidates[0] | INDEX(\"\\(.namespace)/\\(.name)\")) as $wanted\n   | def relevant: .data.result |= map(select(\n       $wanted[\"\\(.metric.namespace)/\\(.metric.poddisruptionbudget)\"] != null));\n   {cluster: $cluster, checkedAt: $checkedAt, candidates: $candidates[0],\n    allowed: ($allowed[0] | relevant), expected: ($expected[0] | relevant)}'"
         },
         "id": "1ca4c893-9625-44f9-8053-520a1e2c3ee8",
         "name": "Find Failed PDB PolicyReports",
@@ -132,20 +132,20 @@
         "typeVersion": 1,
         "position": [
           19584,
-          8000
+          7904
         ]
       },
       {
         "parameters": {
-          "jsCode": "const header = 'cluster\\tnamespace\\tpolicy\\trule\\tresult\\tmessage\\tresources';\nconst namespaces = new Map();\n\nfor (const { json } of $input.all()) {\n  const rows = String(json.stdout || '').trim().split('\\n');\n  const headerIndex = rows.indexOf(header);\n  if (headerIndex < 0) continue;\n\n  for (const row of rows.slice(headerIndex + 1)) {\n    const [cluster, namespace] = row.split('\\t');\n    if (cluster && namespace) namespaces.set(`${cluster}/${namespace}`, { cluster, namespace });\n  }\n}\n\nreturn [{ json: { misconfiguredNamespaces: [...namespaces.values()] } }];"
+          "jsCode": "const namespaces = new Map();\nconst verifiedFindings = [];\nconst suppressedFindings = [];\nconst unverified = [];\nconst checkedClusters = [];\n\nfunction metricValues(response, cluster) {\n  if (response?.status !== 'success' || response.data?.resultType !== 'vector' ||\n      !Array.isArray(response.data.result) || response.warnings?.length) {\n    throw new Error(`${cluster}: incomplete Thanos response; notifications stopped`);\n  }\n  const values = new Map();\n  for (const sample of response.data.result) {\n    const key = `${sample.metric.namespace}/${sample.metric.poddisruptionbudget}`;\n    const raw = sample.value?.[1];\n    const value = Number(raw);\n    if (typeof raw !== 'string' || !/^\\d+$/.test(raw) || !Number.isSafeInteger(value) ||\n        (values.has(key) && values.get(key) !== value)) {\n      throw new Error(`${cluster}/${key}: invalid or conflicting PDB metric`);\n    }\n    values.set(key, value);\n  }\n  return values;\n}\n\nfor (const { json } of $input.all()) {\n  const audit = JSON.parse(String(json.stdout || ''));\n  const { cluster, checkedAt, candidates } = audit;\n  if (!cluster || !Array.isArray(candidates) || !Number.isFinite(checkedAt) ||\n      Math.abs(Date.now() / 1000 - checkedAt) > 180) {\n    throw new Error('Missing or expired cluster audit; notifications stopped');\n  }\n  checkedClusters.push(cluster);\n  const allowed = metricValues(audit.allowed, cluster);\n  const expected = metricValues(audit.expected, cluster);\n  for (const candidate of candidates) {\n    const key = `${candidate.namespace}/${candidate.name}`;\n    if (candidate.kind !== 'PodDisruptionBudget' || !candidate.namespace || !candidate.name ||\n        !allowed.has(key) || !expected.has(key)) {\n      unverified.push(`${cluster}/${key}`);\n      continue;\n    }\n    const finding = { cluster, ...candidate, checkedAt,\n      disruptionsAllowed: allowed.get(key), expectedPods: expected.get(key) };\n    if (finding.disruptionsAllowed > 0 || finding.expectedPods === 0) {\n      suppressedFindings.push(finding);\n    } else {\n      verifiedFindings.push(finding);\n      namespaces.set(`${cluster}/${candidate.namespace}`, { cluster, namespace: candidate.namespace });\n    }\n  }\n}\n\nif (!checkedClusters.length || unverified.length) {\n  throw new Error(`PDB findings could not be verified with fresh metrics; notifications stopped: ${unverified.join(', ')}`);\n}\nreturn [{ json: { misconfiguredNamespaces: [...namespaces.values()],\n  checkedClusters, verifiedFindings, suppressedFindings } }];"
         },
         "id": "893042c4-c232-4acb-a5ec-5b0872118165",
         "name": "Gather Misconfigured Namespaces",
         "type": "n8n-nodes-base.code",
         "typeVersion": 2,
         "position": [
-          19376,
-          8000
+          19360,
+          7568
         ]
       },
       {
@@ -158,7 +158,7 @@
         "typeVersion": 1,
         "position": [
           19584,
-          8192
+          7568
         ]
       },
       {
@@ -171,7 +171,7 @@
         "typeVersion": 2,
         "position": [
           19808,
-          8192
+          7568
         ]
       },
       {
@@ -184,7 +184,7 @@
         "typeVersion": 2,
         "position": [
           20032,
-          8192
+          7568
         ]
       },
       {
@@ -196,8 +196,8 @@
         "type": "n8n-nodes-base.executeCommand",
         "typeVersion": 1,
         "position": [
-          20416,
-          8528
+          20480,
+          7712
         ]
       },
       {
@@ -210,13 +210,13 @@
         "typeVersion": 2,
         "position": [
           20480,
-          8288
+          7520
         ]
       },
       {
         "parameters": {
-          "content": "## Failed PDB policy reports\n\nRuns every Sunday at 10:00 PM, America/Vancouver. It finds failed `pdb-replicas-*` policy reports for gold, golddr, silver, klab, clab, emerald, and klab2, then gets Registry contacts for each affected licence plate.\n\nCredentials are named `PDB_reader_<cluster>` and use the shared OC Login component (workflow 28). `Registry_API_Credential` stores the Registry client ID and secret.",
-          "height": 260,
+          "content": "## PDB findings verified with Thanos\n\nRuns every Sunday at 10:00 PM, America/Vancouver, across gold, golddr, silver, klab, clab, emerald, and klab2.\n\nKyverno failures are candidates. Before looking up Registry contacts, verify each PDB against Thanos samples less than 180 seconds old. Suppress findings when disruptions are allowed or expected pods are zero. Missing metrics, incomplete responses, or query errors stop notifications. The Gather node records verified and suppressed findings. Zero allowance is a current PDB condition, not proof of a configuration defect.\n\nReuses PDB_reader_<cluster> through shared OC Login workflow 28 and its monitoring access. No direct PDB reads. Registry_API_Credential supplies Registry access.",
+          "height": 360,
           "width": 760
         },
         "id": "758ea7ae-fa45-4d89-a95d-7e42dc981218",
@@ -224,17 +224,35 @@
         "type": "n8n-nodes-base.stickyNote",
         "typeVersion": 1,
         "position": [
-          18896,
-          7456
+          18848,
+          7024
         ]
       }
     ],
     "connections": {
-      "When clicking \"Execute Workflow\"": {
+      "Prepare PDB Notification": {
         "main": [
           [
             {
-              "node": "Clusters",
+              "node": "Send PDB Notification",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Registry Products": {
+        "main": [
+          [
+            {
+              "node": "Extract Registry Contacts",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Get Registry Products",
               "type": "main",
               "index": 0
             }
@@ -253,6 +271,17 @@
           [
             {
               "node": "Build Login Command",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "When clicking \"Execute Workflow\"": {
+        "main": [
+          [
+            {
+              "node": "Clusters",
               "type": "main",
               "index": 0
             }
@@ -347,24 +376,6 @@
           ]
         ]
       },
-      "Loop Registry Products": {
-        "main": [
-          [
-            {
-              "node": "Extract Registry Contacts",
-              "type": "main",
-              "index": 0
-            }
-          ],
-          [
-            {
-              "node": "Get Registry Products",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
       "Get Registry Products": {
         "main": [
           [
@@ -386,31 +397,38 @@
             }
           ]
         ]
-      },
-      "Prepare PDB Notification": {
-        "main": [
-          [
-            {
-              "node": "Send PDB Notification",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
       }
     },
     "authors": "Billy li",
-    "name": null,
-    "description": null,
+    "name": "Version 286bd2d4",
+    "description": "",
     "autosaved": false
   },
-  "activeVersionId": "52992888-4118-4148-8db8-1fc0b4dc43ba",
+  "activeVersionId": "286bd2d4-d4c5-4a43-b869-ed2f9e7432fe",
   "connections": {
-    "When clicking \"Execute Workflow\"": {
+    "Prepare PDB Notification": {
       "main": [
         [
           {
-            "node": "Clusters",
+            "node": "Send PDB Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Registry Products": {
+      "main": [
+        [
+          {
+            "node": "Extract Registry Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Registry Products",
             "type": "main",
             "index": 0
           }
@@ -429,6 +447,17 @@
         [
           {
             "node": "Build Login Command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking \"Execute Workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Clusters",
             "type": "main",
             "index": 0
           }
@@ -523,24 +552,6 @@
         ]
       ]
     },
-    "Loop Registry Products": {
-      "main": [
-        [
-          {
-            "node": "Extract Registry Contacts",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Get Registry Products",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Get Registry Products": {
       "main": [
         [
@@ -557,17 +568,6 @@
         [
           {
             "node": "Prepare PDB Notification",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Prepare PDB Notification": {
-      "main": [
-        [
-          {
-            "node": "Send PDB Notification",
             "type": "main",
             "index": 0
           }
@@ -591,7 +591,7 @@
       "typeVersion": 2,
       "position": [
         20704,
-        8288
+        7520
       ]
     },
     {
@@ -609,7 +609,7 @@
       "typeVersion": 4.2,
       "position": [
         20928,
-        8288
+        7520
       ]
     },
     {
@@ -622,7 +622,7 @@
       "typeVersion": 3,
       "position": [
         20256,
-        8192
+        7568
       ]
     },
     {
@@ -635,7 +635,7 @@
       "typeVersion": 3,
       "position": [
         19136,
-        8096
+        7832
       ]
     },
     {
@@ -646,7 +646,7 @@
       "typeVersion": 1,
       "position": [
         18688,
-        8288
+        7832
       ]
     },
     {
@@ -666,7 +666,7 @@
       "typeVersion": 1,
       "position": [
         18688,
-        8096
+        7640
       ]
     },
     {
@@ -679,7 +679,7 @@
       "typeVersion": 2,
       "position": [
         18912,
-        8096
+        7832
       ]
     },
     {
@@ -693,13 +693,13 @@
       "typeVersion": 1,
       "position": [
         19360,
-        7712
+        7760
       ],
       "alwaysOutputData": true
     },
     {
       "parameters": {
-        "command": "=#!/usr/bin/env bash\nset -euo pipefail\n\nCLUSTER='{{ $json.cluster }}'\nexport KUBECONFIG=\"/tmp/pdb-policyreport-${CLUSTER}.kubeconfig\"\ntrap 'rm -f \"$KUBECONFIG\"' EXIT\n\n{{ $json.ocLogin }}\nprintf 'cluster\\tnamespace\\tpolicy\\trule\\tresult\\tmessage\\tresources\\n'\noc get policyreports.wgpolicyk8s.io -A -o json | jq -r --arg cluster \"$CLUSTER\" '\n  .items[] as $pr\n  | ($pr.metadata.namespace // \"-\") as $ns\n  | $pr.results[]?\n  | select((.policy | test(\"^pdb-replicas-\")) and .result == \"fail\")\n  | [\n      $cluster,\n      $ns,\n      .policy,\n      .rule,\n      .result,\n      (.message // \"\" | gsub(\"\\n\"; \" \")),\n      ((.resources // []) | map((.kind // \"?\") + \"/\" + (.name // \"?\")) | join(\",\"))\n    ]\n  | @tsv\n'"
+        "command": "=#!/usr/bin/env bash\nset -euo pipefail\numask 077\n\nCLUSTER='{{ $json.cluster }}'\ncase \"$CLUSTER\" in gold|golddr|silver|klab|clab|emerald|klab2) ;; *) exit 1 ;; esac\naudit_dir=$(mktemp -d /tmp/pdb-policyreport.XXXXXX)\ntrap 'rm -rf \"$audit_dir\"' EXIT\nexport KUBECONFIG=\"$audit_dir/kubeconfig\"\n{{ $json.ocLogin }} >/dev/null\n\noc get policyreports.wgpolicyk8s.io -A -o json | jq '[\n  .items[] as $pr | $pr.results[]?\n  | select((.policy | test(\"^pdb-replicas-\")) and .result == \"fail\")\n  | . as $result\n  | ($pr.scope // $result.resources[0] // {}) as $resource\n  | {namespace: ($resource.namespace // $pr.metadata.namespace),\n     name: $resource.name, kind: $resource.kind, policy, rule,\n     reportTimestamp: $result.timestamp.seconds}\n]' > \"$audit_dir/candidates.json\"\n\n# Reuse the existing login token; keep the curl header out of command arguments.\nprintf 'header = \"Authorization: Bearer %s\"\\n' \"$(oc whoami -t)\" > \"$audit_dir/curl.conf\"\nfor field in pod_disruptions_allowed expected_pods; do\n  metric=\"kube_poddisruptionbudget_status_${field}\"\n  curl --silent --show-error --fail --connect-timeout 10 --max-time 45 \\\n    --config \"$audit_dir/curl.conf\" --get \\\n    \"https://thanos-querier-openshift-monitoring.apps.${CLUSTER}.devops.gov.bc.ca/api/v1/query\" \\\n    --data-urlencode \"query=${metric} and (time() - timestamp(${metric}) < 180)\" \\\n    --data-urlencode 'partial_response=false' \\\n    --data-urlencode 'max_source_resolution=0s' \\\n    --output \"$audit_dir/${field}.json\"\ndone\n\njq -n --arg cluster \"$CLUSTER\" --argjson checkedAt \"$(date +%s)\" \\\n  --slurpfile candidates \"$audit_dir/candidates.json\" \\\n  --slurpfile allowed \"$audit_dir/pod_disruptions_allowed.json\" \\\n  --slurpfile expected \"$audit_dir/expected_pods.json\" \\\n  '($candidates[0] | INDEX(\"\\(.namespace)/\\(.name)\")) as $wanted\n   | def relevant: .data.result |= map(select(\n       $wanted[\"\\(.metric.namespace)/\\(.metric.poddisruptionbudget)\"] != null));\n   {cluster: $cluster, checkedAt: $checkedAt, candidates: $candidates[0],\n    allowed: ($allowed[0] | relevant), expected: ($expected[0] | relevant)}'"
       },
       "id": "1ca4c893-9625-44f9-8053-520a1e2c3ee8",
       "name": "Find Failed PDB PolicyReports",
@@ -707,20 +707,20 @@
       "typeVersion": 1,
       "position": [
         19584,
-        8000
+        7904
       ]
     },
     {
       "parameters": {
-        "jsCode": "const header = 'cluster\\tnamespace\\tpolicy\\trule\\tresult\\tmessage\\tresources';\nconst namespaces = new Map();\n\nfor (const { json } of $input.all()) {\n  const rows = String(json.stdout || '').trim().split('\\n');\n  const headerIndex = rows.indexOf(header);\n  if (headerIndex < 0) continue;\n\n  for (const row of rows.slice(headerIndex + 1)) {\n    const [cluster, namespace] = row.split('\\t');\n    if (cluster && namespace) namespaces.set(`${cluster}/${namespace}`, { cluster, namespace });\n  }\n}\n\nreturn [{ json: { misconfiguredNamespaces: [...namespaces.values()] } }];"
+        "jsCode": "const namespaces = new Map();\nconst verifiedFindings = [];\nconst suppressedFindings = [];\nconst unverified = [];\nconst checkedClusters = [];\n\nfunction metricValues(response, cluster) {\n  if (response?.status !== 'success' || response.data?.resultType !== 'vector' ||\n      !Array.isArray(response.data.result) || response.warnings?.length) {\n    throw new Error(`${cluster}: incomplete Thanos response; notifications stopped`);\n  }\n  const values = new Map();\n  for (const sample of response.data.result) {\n    const key = `${sample.metric.namespace}/${sample.metric.poddisruptionbudget}`;\n    const raw = sample.value?.[1];\n    const value = Number(raw);\n    if (typeof raw !== 'string' || !/^\\d+$/.test(raw) || !Number.isSafeInteger(value) ||\n        (values.has(key) && values.get(key) !== value)) {\n      throw new Error(`${cluster}/${key}: invalid or conflicting PDB metric`);\n    }\n    values.set(key, value);\n  }\n  return values;\n}\n\nfor (const { json } of $input.all()) {\n  const audit = JSON.parse(String(json.stdout || ''));\n  const { cluster, checkedAt, candidates } = audit;\n  if (!cluster || !Array.isArray(candidates) || !Number.isFinite(checkedAt) ||\n      Math.abs(Date.now() / 1000 - checkedAt) > 180) {\n    throw new Error('Missing or expired cluster audit; notifications stopped');\n  }\n  checkedClusters.push(cluster);\n  const allowed = metricValues(audit.allowed, cluster);\n  const expected = metricValues(audit.expected, cluster);\n  for (const candidate of candidates) {\n    const key = `${candidate.namespace}/${candidate.name}`;\n    if (candidate.kind !== 'PodDisruptionBudget' || !candidate.namespace || !candidate.name ||\n        !allowed.has(key) || !expected.has(key)) {\n      unverified.push(`${cluster}/${key}`);\n      continue;\n    }\n    const finding = { cluster, ...candidate, checkedAt,\n      disruptionsAllowed: allowed.get(key), expectedPods: expected.get(key) };\n    if (finding.disruptionsAllowed > 0 || finding.expectedPods === 0) {\n      suppressedFindings.push(finding);\n    } else {\n      verifiedFindings.push(finding);\n      namespaces.set(`${cluster}/${candidate.namespace}`, { cluster, namespace: candidate.namespace });\n    }\n  }\n}\n\nif (!checkedClusters.length || unverified.length) {\n  throw new Error(`PDB findings could not be verified with fresh metrics; notifications stopped: ${unverified.join(', ')}`);\n}\nreturn [{ json: { misconfiguredNamespaces: [...namespaces.values()],\n  checkedClusters, verifiedFindings, suppressedFindings } }];"
       },
       "id": "893042c4-c232-4acb-a5ec-5b0872118165",
       "name": "Gather Misconfigured Namespaces",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        19376,
-        8000
+        19360,
+        7568
       ]
     },
     {
@@ -733,7 +733,7 @@
       "typeVersion": 1,
       "position": [
         19584,
-        8192
+        7568
       ]
     },
     {
@@ -746,7 +746,7 @@
       "typeVersion": 2,
       "position": [
         19808,
-        8192
+        7568
       ]
     },
     {
@@ -759,7 +759,7 @@
       "typeVersion": 2,
       "position": [
         20032,
-        8192
+        7568
       ]
     },
     {
@@ -771,8 +771,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        20416,
-        8528
+        20480,
+        7712
       ]
     },
     {
@@ -785,13 +785,13 @@
       "typeVersion": 2,
       "position": [
         20480,
-        8288
+        7520
       ]
     },
     {
       "parameters": {
-        "content": "## Failed PDB policy reports\n\nRuns every Sunday at 10:00 PM, America/Vancouver. It finds failed `pdb-replicas-*` policy reports for gold, golddr, silver, klab, clab, emerald, and klab2, then gets Registry contacts for each affected licence plate.\n\nCredentials are named `PDB_reader_<cluster>` and use the shared OC Login component (workflow 28). `Registry_API_Credential` stores the Registry client ID and secret.",
-        "height": 260,
+        "content": "## PDB findings verified with Thanos\n\nRuns every Sunday at 10:00 PM, America/Vancouver, across gold, golddr, silver, klab, clab, emerald, and klab2.\n\nKyverno failures are candidates. Before looking up Registry contacts, verify each PDB against Thanos samples less than 180 seconds old. Suppress findings when disruptions are allowed or expected pods are zero. Missing metrics, incomplete responses, or query errors stop notifications. The Gather node records verified and suppressed findings. Zero allowance is a current PDB condition, not proof of a configuration defect.\n\nReuses PDB_reader_<cluster> through shared OC Login workflow 28 and its monitoring access. No direct PDB reads. Registry_API_Credential supplies Registry access.",
+        "height": 360,
         "width": 760
       },
       "id": "758ea7ae-fa45-4d89-a95d-7e42dc981218",
@@ -799,8 +799,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        18896,
-        7456
+        18848,
+        7024
       ]
     }
   ],
@@ -826,6 +826,6 @@
   },
   "tags": [],
   "triggerCount": 1,
-  "updatedAt": "2026-10-21T23:29:50.901Z",
-  "versionId": "52992888-4118-4148-8db8-1fc0b4dc43ba"
+  "updatedAt": "2026-11-06T22:49:13.132Z",
+  "versionId": "286bd2d4-d4c5-4a43-b869-ed2f9e7432fe"
 }
