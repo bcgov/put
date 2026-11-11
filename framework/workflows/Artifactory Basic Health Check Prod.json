@@ -1,9 +1,9 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-23T20:17:47.365Z",
-    "createdAt": "2026-06-23T20:17:45.118Z",
-    "versionId": "6928342b-999f-4bab-bc24-780da4e92cd0",
+    "updatedAt": "2026-11-10T21:22:22.917Z",
+    "createdAt": "2026-11-10T21:22:17.217Z",
+    "versionId": "84e603e0-017a-4f42-913f-135dfe710b3b",
     "workflowId": "59",
     "nodes": [
       {
@@ -21,12 +21,12 @@
                 "value2": "OK"
               },
               {
-                "value1": "={{ $node[\"Artifactory Liveness\"].json.data }}",
+                "value1": "={{ $node[\"Artifactory Liveness\"].json.data.code }}",
                 "operation": "contains",
                 "value2": "OK"
               },
               {
-                "value1": "={{ $node[\"Artifactory Readiness\"].json.data }}",
+                "value1": "={{ $node[\"Artifactory Readiness\"].json.data.code}}",
                 "operation": "contains",
                 "value2": "OK"
               }
@@ -240,7 +240,7 @@
         ],
         "retryOnFail": true,
         "maxTries": 3,
-        "waitBetweenTries": 10000
+        "waitBetweenTries": 5000
       },
       {
         "parameters": {
@@ -372,11 +372,11 @@
       }
     },
     "authors": "Billy li",
-    "name": "Version 6928342b",
+    "name": "Version 84e603e0",
     "description": "",
     "autosaved": false
   },
-  "activeVersionId": "6928342b-999f-4bab-bc24-780da4e92cd0",
+  "activeVersionId": "84e603e0-017a-4f42-913f-135dfe710b3b",
   "connections": {
     "IF": {
       "main": [
@@ -506,12 +506,12 @@
               "value2": "OK"
             },
             {
-              "value1": "={{ $node[\"Artifactory Liveness\"].json.data }}",
+              "value1": "={{ $node[\"Artifactory Liveness\"].json.data.code }}",
               "operation": "contains",
               "value2": "OK"
             },
             {
-              "value1": "={{ $node[\"Artifactory Readiness\"].json.data }}",
+              "value1": "={{ $node[\"Artifactory Readiness\"].json.data.code}}",
               "operation": "contains",
               "value2": "OK"
             }
@@ -725,7 +725,7 @@
       ],
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 10000
+      "waitBetweenTries": 5000
     },
     {
       "parameters": {
@@ -783,6 +783,6 @@
     }
   ],
   "triggerCount": 0,
-  "updatedAt": "2026-06-23T20:17:45.114Z",
-  "versionId": "6928342b-999f-4bab-bc24-780da4e92cd0"
+  "updatedAt": "2026-11-10T21:22:17.215Z",
+  "versionId": "84e603e0-017a-4f42-913f-135dfe710b3b"
 }
