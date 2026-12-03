@@ -1,9 +1,9 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2025-12-24T05:37:54.405Z",
-    "createdAt": "2025-12-24T05:37:50.472Z",
-    "versionId": "6775dcc2-2fe0-4e5e-8bd0-fe3273a94f3c",
+    "updatedAt": "2026-12-02T18:16:39.893Z",
+    "createdAt": "2026-12-02T18:16:39.893Z",
+    "versionId": "222c0ec3-6b6c-4e02-a4f7-8f06386dd647",
     "workflowId": "14",
     "nodes": [
       {
@@ -155,7 +155,8 @@
           176
         ],
         "id": "600b242e-8ed7-4406-89d6-485bec2672d8",
-        "name": "Call 'Patroni CLAB (Reference)'"
+        "name": "Call 'Patroni CLAB (Reference)'",
+        "onError": "continueRegularOutput"
       },
       {
         "parameters": {
@@ -182,7 +183,8 @@
           352
         ],
         "id": "3906d639-00ba-4578-b2d9-85dfd536128b",
-        "name": "Call 'Patroni CLAB (Reference) - Switch Leader'"
+        "name": "Call 'Patroni CLAB (Reference) - Switch Leader'",
+        "onError": "continueRegularOutput"
       },
       {
         "parameters": {
@@ -209,7 +211,8 @@
           320
         ],
         "id": "75a040a7-3174-4cf1-8592-aeeeaf8683a0",
-        "name": "Call 'Test Patroni Klab'1"
+        "name": "Call 'Test Patroni Klab'1",
+        "onError": "continueRegularOutput"
       },
       {
         "parameters": {
@@ -236,7 +239,8 @@
           304
         ],
         "id": "12c884f6-7f94-4d20-9bec-ff0e32aed0b1",
-        "name": "Call 'Patroni CLAB (HELM)'"
+        "name": "Call 'Patroni CLAB (HELM)'",
+        "onError": "continueRegularOutput"
       },
       {
         "parameters": {
@@ -263,7 +267,8 @@
           320
         ],
         "id": "e30eec00-2cd6-43f0-9c0b-a6f432d45ef5",
-        "name": "Call 'Patroni CLAB (Crunchy)'"
+        "name": "Call 'Patroni CLAB (Crunchy)'",
+        "onError": "continueRegularOutput"
       },
       {
         "parameters": {
@@ -290,7 +295,8 @@
           208
         ],
         "id": "72b0cc64-2d60-44e2-8e63-7460e667d1c5",
-        "name": "Call 'Patroni KLAB (Crunchy)'"
+        "name": "Call 'Patroni KLAB (Crunchy)'",
+        "onError": "continueRegularOutput"
       }
     ],
     "connections": {
@@ -439,11 +445,11 @@
       }
     },
     "authors": "Billy li",
-    "name": "Version 6775dcc2",
-    "description": "",
+    "name": null,
+    "description": null,
     "autosaved": false
   },
-  "activeVersionId": "6775dcc2-2fe0-4e5e-8bd0-fe3273a94f3c",
+  "activeVersionId": "222c0ec3-6b6c-4e02-a4f7-8f06386dd647",
   "connections": {
     "When clicking \"Execute Workflow\"": {
       "main": [
@@ -744,7 +750,8 @@
         176
       ],
       "id": "600b242e-8ed7-4406-89d6-485bec2672d8",
-      "name": "Call 'Patroni CLAB (Reference)'"
+      "name": "Call 'Patroni CLAB (Reference)'",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -771,7 +778,8 @@
         352
       ],
       "id": "3906d639-00ba-4578-b2d9-85dfd536128b",
-      "name": "Call 'Patroni CLAB (Reference) - Switch Leader'"
+      "name": "Call 'Patroni CLAB (Reference) - Switch Leader'",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -798,7 +806,8 @@
         320
       ],
       "id": "75a040a7-3174-4cf1-8592-aeeeaf8683a0",
-      "name": "Call 'Test Patroni Klab'1"
+      "name": "Call 'Test Patroni Klab'1",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -825,7 +834,8 @@
         304
       ],
       "id": "12c884f6-7f94-4d20-9bec-ff0e32aed0b1",
-      "name": "Call 'Patroni CLAB (HELM)'"
+      "name": "Call 'Patroni CLAB (HELM)'",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -852,7 +862,8 @@
         320
       ],
       "id": "e30eec00-2cd6-43f0-9c0b-a6f432d45ef5",
-      "name": "Call 'Patroni CLAB (Crunchy)'"
+      "name": "Call 'Patroni CLAB (Crunchy)'",
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -879,7 +890,8 @@
         208
       ],
       "id": "72b0cc64-2d60-44e2-8e63-7460e667d1c5",
-      "name": "Call 'Patroni KLAB (Crunchy)'"
+      "name": "Call 'Patroni KLAB (Crunchy)'",
+      "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
@@ -919,6 +931,6 @@
     }
   ],
   "triggerCount": 0,
-  "updatedAt": "2025-12-24T05:37:50.470Z",
-  "versionId": "6775dcc2-2fe0-4e5e-8bd0-fe3273a94f3c"
+  "updatedAt": "2026-12-02T18:16:39.890Z",
+  "versionId": "222c0ec3-6b6c-4e02-a4f7-8f06386dd647"
 }
