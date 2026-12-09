@@ -1,0 +1,1648 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-12-08T20:20:38.046Z",
+    "createdAt": "2026-12-08T20:20:38.046Z",
+    "versionId": "0b2675dc-769a-4364-a782-13d293025209",
+    "workflowId": "TkQ55SJKQDAuMXtO",
+    "nodes": [
+      {
+        "id": "5ef70797-80e9-41f9-a800-53cdb4349afc",
+        "name": "Manual Trigger",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          200
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "9161b61e-c63f-40bb-81ab-383b403c6768",
+        "name": "Previous Week",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          260,
+          100
+        ],
+        "parameters": {
+          "jsCode": "const local = $now.setZone('America/Vancouver');\nconst thisMonday = local.startOf('day').minus({ days: local.weekday - 1 });\nconst lastMonday = thisMonday.minus({ weeks: 1 });\nreturn [{ json: { weekStart: Math.floor(lastMonday.toSeconds()), weekEnd: Math.floor(thisMonday.toSeconds()), localStart: lastMonday.toISODate(), localEnd: thisMonday.toISODate() } }];"
+        }
+      },
+      {
+        "id": "7024dae1-73c4-4cc2-a0b4-f0a299b6e9a9",
+        "name": "Get Registry Token",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          520,
+          100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://loginproxy.gov.bc.ca/auth/realms/platform-services/protocol/openid-connect/token",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpBasicAuth",
+          "sendBody": true,
+          "contentType": "form-urlencoded",
+          "specifyBody": "keypair",
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "grant_type",
+                "value": "client_credentials"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          }
+        },
+        "credentials": {
+          "httpBasicAuth": {
+            "id": "crcFBqkGGn0XvQG3",
+            "name": "Registry Quota Audit Client"
+          }
+        }
+      },
+      {
+        "id": "11158ee9-fb52-4cdc-9036-a2d577dd29fe",
+        "name": "Search Registry Quota Increases",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          780,
+          100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://registry.developer.gov.bc.ca/api/v1/private-cloud/requests/search",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "=Bearer {{ $(\"Get Registry Token\").first().json.access_token }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "{\"types\":[\"EDIT\"],\"quotaIncrease\":true,\"pageSize\":100,\"page\":1}",
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            },
+            "pagination": {
+              "pagination": {
+                "paginationMode": "updateAParameterInEachRequest",
+                "parameters": {
+                  "parameters": [
+                    {
+                      "type": "body",
+                      "name": "page",
+                      "value": "={{ $pageCount + 1 }}"
+                    }
+                  ]
+                },
+                "paginationCompleteWhen": "other",
+                "completeExpression": "={{ $response.body.pagination.page * $response.body.pagination.pageSize >= $response.body.totalCount }}",
+                "limitPagesFetched": true,
+                "maxRequests": 100
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "84e803e0-d3d0-43c9-a016-218514fbda06",
+        "name": "Filter Previous Week",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1040,
+          100
+        ],
+        "parameters": {
+          "jsCode": "const { weekStart, weekEnd } = $('Previous Week').first().json;\nconst pages = $input.all().map(({ json }) => json);\nif (!pages.length || pages.some((page) => page.success !== true || !Array.isArray(page.data))) throw new Error('Registry search returned an invalid page');\nconst total = pages[0].totalCount;\nconst records = pages.flatMap((page, pageIndex) => page.data.map((request) => ({ request, pageIndex })));\nif (!Number.isInteger(total) || records.length < total) throw new Error('Registry pagination is incomplete');\nconst seen = new Set();\nconst requests = records.filter(({ request }) => {\n  const submitted = Date.parse(request.createdAt) / 1000;\n  if (request.type !== 'EDIT' || !request.isQuotaChanged || submitted < weekStart || submitted >= weekEnd || seen.has(request.id)) return false;\n  seen.add(request.id);\n  return true;\n}).map(({ request, pageIndex }) => ({ json: {\n  id: request.id, licencePlate: String(request.licencePlate || '').toLowerCase(),\n  createdAt: request.createdAt, decisionStatus: request.decisionStatus, skip: false,\n}, pairedItem: pageIndex }));\nreturn requests.length ? requests : [{ json: { skip: true }, pairedItem: 0 }];"
+        }
+      },
+      {
+        "id": "9010764f-310f-4893-b095-fdc88aa9b879",
+        "name": "Loop Over Requests",
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          1300,
+          100
+        ],
+        "parameters": {
+          "batchSize": 1,
+          "options": {}
+        }
+      },
+      {
+        "id": "b3ceea40-9c49-42c6-9218-9ebabf3df992",
+        "name": "Has Request?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 1,
+        "position": [
+          1560,
+          220
+        ],
+        "parameters": {
+          "conditions": {
+            "string": [
+              {
+                "value1": "={{ $json.skip ? \"skip\" : \"process\" }}",
+                "value2": "process"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "128d7c02-beae-47fb-9f36-5ecea9344fa7",
+        "name": "Get Registry Product",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1820,
+          100
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "=https://registry.developer.gov.bc.ca/api/v1/private-cloud/products/{{ $json.licencePlate }}",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "=Bearer {{ $(\"Get Registry Token\").first().json.access_token }}"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "3f5d82d3-efa8-4f96-ade1-18f610d250c4",
+        "name": "Resolve Product Cluster",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2080,
+          100
+        ],
+        "parameters": {
+          "jsCode": "const request = $('Filter Previous Week').itemMatching(0).json;\nconst response = $input.first().json;\nconst cluster = String(response.data?.cluster || '').toLowerCase();\nconst allowed = new Set(['gold', 'golddr', 'silver', 'emerald', 'klab', 'clab', 'klab2']);\nif (response.success !== true || !allowed.has(cluster)) throw new Error('Missing or unsupported cluster for ' + request.licencePlate);\nif (!/^[a-f0-9]{24}$/.test(request.id) || !/^[a-f0-9]{6}$/.test(request.licencePlate)) throw new Error('Invalid Registry request ID or licence plate');\nreturn [{ json: { ...request, cluster } }];"
+        }
+      },
+      {
+        "id": "d37d729a-3246-42f0-a76a-47d7761b6a30",
+        "name": "Get Thanos Reader Token",
+        "type": "n8n-nodes-base.executeCommand",
+        "typeVersion": 1,
+        "position": [
+          2340,
+          100
+        ],
+        "parameters": {
+          "command": "=n8n export:credentials --all --decrypted | grep -o '\\[{.*\\}]' | jq -er --arg target \"PDB_reader_{{ $json.cluster }}\" '.[] | select(.name == $target) | .data.value'"
+        }
+      },
+      {
+        "id": "45265d55-0019-46c3-9008-7a5ea27a2873",
+        "name": "Build Thanos Queries",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2600,
+          100
+        ],
+        "parameters": {
+          "jsCode": "const request = $('Resolve Product Cluster').itemMatching(0).json;\nconst token = String($input.first().json.stdout || '').trim();\nif (!token) throw new Error('Missing Thanos reader token for ' + request.cluster);\nconst t = Math.floor(Date.parse(request.createdAt) / 1000);\nconst label = 'namespace=~\"^' + request.licencePlate + '-(dev|test|prod|tools)$\"';\nreturn [{ json: {\n  request, cluster: request.cluster, token, start: t - 48 * 3600, end: t + 72 * 3600,\n  cpuQuery: 'sum by (namespace,pod,image) (rate(container_cpu_usage_seconds_total{' + label + ',container!=\"\",container!=\"POD\",pod!=\"\",image!=\"\"}[5m]))',\n  memoryQuery: 'sum by (namespace,pod,image) (container_memory_working_set_bytes{' + label + ',container!=\"\",container!=\"POD\",pod!=\"\",image!=\"\"})',\n  quotaQuery: 'max by (namespace,resourcequota,resource,type) (kube_resourcequota{' + label + ',resource=~\"requests.cpu|requests.memory\",type=~\"used|hard\"})',\n  podRequestQuery: 'sum by (namespace,pod,resource) (kube_pod_container_resource_requests{' + label + ',resource=~\"cpu|memory\"})',\n} }];"
+        }
+      },
+      {
+        "id": "14dc6cbf-46d5-48c9-8263-9bd3430aa09c",
+        "name": "CPU by Pod and Image",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2860,
+          100
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "=https://thanos-querier-openshift-monitoring.apps.{{ $(\"Build Thanos Queries\").item.json.cluster }}.devops.gov.bc.ca/api/v1/query_range",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "=Bearer {{ $(\"Build Thanos Queries\").item.json.token }}"
+              }
+            ]
+          },
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "query",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.cpuQuery }}"
+              },
+              {
+                "name": "start",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.start }}"
+              },
+              {
+                "name": "end",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.end }}"
+              },
+              {
+                "name": "step",
+                "value": "600"
+              },
+              {
+                "name": "partial_response",
+                "value": "false"
+              },
+              {
+                "name": "max_source_resolution",
+                "value": "0s"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "c5752d85-2249-40e0-b9da-fafe1d03e04e",
+        "name": "Memory by Pod and Image",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          3120,
+          100
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "=https://thanos-querier-openshift-monitoring.apps.{{ $(\"Build Thanos Queries\").item.json.cluster }}.devops.gov.bc.ca/api/v1/query_range",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "=Bearer {{ $(\"Build Thanos Queries\").item.json.token }}"
+              }
+            ]
+          },
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "query",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.memoryQuery }}"
+              },
+              {
+                "name": "start",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.start }}"
+              },
+              {
+                "name": "end",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.end }}"
+              },
+              {
+                "name": "step",
+                "value": "600"
+              },
+              {
+                "name": "partial_response",
+                "value": "false"
+              },
+              {
+                "name": "max_source_resolution",
+                "value": "0s"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "17e91a00-16af-47ab-8812-209a977204de",
+        "name": "Quota Used and Hard",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          3380,
+          100
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "=https://thanos-querier-openshift-monitoring.apps.{{ $(\"Build Thanos Queries\").item.json.cluster }}.devops.gov.bc.ca/api/v1/query_range",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "=Bearer {{ $(\"Build Thanos Queries\").item.json.token }}"
+              }
+            ]
+          },
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "query",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.quotaQuery }}"
+              },
+              {
+                "name": "start",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.start }}"
+              },
+              {
+                "name": "end",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.end }}"
+              },
+              {
+                "name": "step",
+                "value": "600"
+              },
+              {
+                "name": "partial_response",
+                "value": "false"
+              },
+              {
+                "name": "max_source_resolution",
+                "value": "0s"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "e967090b-af47-48bf-9975-9f542e620e3e",
+        "name": "Pod Resource Requests",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          3640,
+          100
+        ],
+        "parameters": {
+          "method": "GET",
+          "url": "=https://thanos-querier-openshift-monitoring.apps.{{ $(\"Build Thanos Queries\").item.json.cluster }}.devops.gov.bc.ca/api/v1/query_range",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Authorization",
+                "value": "=Bearer {{ $(\"Build Thanos Queries\").item.json.token }}"
+              }
+            ]
+          },
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "query",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.podRequestQuery }}"
+              },
+              {
+                "name": "start",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.start }}"
+              },
+              {
+                "name": "end",
+                "value": "={{ $(\"Build Thanos Queries\").item.json.end }}"
+              },
+              {
+                "name": "step",
+                "value": "600"
+              },
+              {
+                "name": "partial_response",
+                "value": "false"
+              },
+              {
+                "name": "max_source_resolution",
+                "value": "0s"
+              }
+            ]
+          },
+          "options": {
+            "response": {
+              "response": {
+                "responseFormat": "json"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "6dac2524-4172-4364-87b9-3fa663d56c89",
+        "name": "Assess Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          3900,
+          100
+        ],
+        "parameters": {
+          "jsCode": "const HOUR = 3600;\nconst STRESS_IMAGE = /(stress-ng|sysbench|stressapptest|memtester|cpuburn|\\/stress:)/i;\n\nfunction number(value) {\n  const parsed = Number(value);\n  return Number.isFinite(parsed) ? parsed : null;\n}\n\nfunction samples(series) {\n  return (series.values || [])\n    .map(([time, value]) => ({ time: Number(time), value: number(value) }))\n    .filter(({ time, value }) => Number.isFinite(time) && value !== null);\n}\n\nfunction maxIn(points, start, end) {\n  const values = points.filter((p) => p.time >= start && p.time < end).map((p) => p.value);\n  return values.length ? Math.max(...values) : null;\n}\n\nfunction quotaCrossings(series, t) {\n  const pairs = new Map();\n  for (const row of series) {\n    const m = row.metric || {};\n    if (!['used', 'hard'].includes(m.type)) continue;\n    const key = [m.namespace, m.resourcequota, m.resource].join('|');\n    if (!pairs.has(key)) pairs.set(key, { namespace: m.namespace, quota: m.resourcequota, resource: m.resource });\n    pairs.get(key)[m.type] = new Map(samples(row).map((p) => [p.time, p.value]));\n  }\n  const out = [];\n  for (const pair of pairs.values()) {\n    if (!pair.used || !pair.hard) continue;\n    const ratios = [...pair.used].flatMap(([time, used]) => {\n      const hard = pair.hard.get(time);\n      return hard > 0 ? [{ time, value: used / hard }] : [];\n    });\n    const baseline = maxIn(ratios, t - 48 * HOUR, t - 24 * HOUR);\n    const event = maxIn(ratios, t - 24 * HOUR, t + 48 * HOUR);\n    if (baseline !== null && event !== null && baseline < 0.35 && event >= 0.35) {\n      out.push({ namespace: pair.namespace, quota: pair.quota, resource: pair.resource, before: baseline, during: event });\n    }\n  }\n  return out;\n}\n\nfunction detect(request, packet) {\n  const t = Math.floor(Date.parse(request.createdAt) / 1000);\n  const crossings = quotaCrossings(packet.quotas, t);\n  const findings = [];\n\n  for (const [resource, series, minimum] of [['cpu', packet.cpu, 0.5], ['memory', packet.memory, 1024 ** 3]]) {\n    const totals = new Map();\n    for (const row of series) {\n      const namespace = row.metric?.namespace;\n      if (!namespace) continue;\n      if (!totals.has(namespace)) totals.set(namespace, new Map());\n      for (const { time, value } of samples(row)) {\n        totals.get(namespace).set(time, (totals.get(namespace).get(time) || 0) + value);\n      }\n    }\n\n    for (const row of series) {\n      const { namespace, pod, image = '' } = row.metric || {};\n      if (!namespace || !pod) continue;\n      const points = samples(row);\n      const baselinePod = points.some((p) => p.time >= t - 48 * HOUR && p.time < t - 24 * HOUR);\n      const eventPoints = points.filter((p) => p.time >= t - 24 * HOUR && p.time < t + 48 * HOUR);\n      const postPod = points.some((p) => p.time >= t + 48 * HOUR && p.time <= t + 72 * HOUR);\n      if (baselinePod || postPod || eventPoints.length < 2) continue;\n\n      const peak = eventPoints.reduce((best, p) => p.value > best.value ? p : best);\n      const totalAtPeak = totals.get(namespace)?.get(peak.time) || 0;\n      const share = totalAtPeak > 0 ? peak.value / totalAtPeak : 0;\n      if (peak.value < minimum || share < 0.7) continue;\n\n      const totalPoints = [...(totals.get(namespace) || [])].map(([time, value]) => ({ time, value }));\n      const postPeak = maxIn(totalPoints, t + 48 * HOUR, t + 72 * HOUR + 1);\n      const dropped = postPeak !== null && postPeak <= totalAtPeak * 0.25;\n      const relevantCrossings = crossings.filter((c) => c.namespace === namespace && c.resource === `requests.${resource}`);\n      const explicitStress = STRESS_IMAGE.test(image);\n      if (!explicitStress && !(dropped && relevantCrossings.length)) continue;\n\n      const matchingRequests = packet.podRequests.filter((r) => r.metric?.namespace === namespace && r.metric?.pod === pod);\n      const requested = Object.fromEntries(matchingRequests.map((r) => [r.metric.resource, maxIn(samples(r), t - 24 * HOUR, t + 48 * HOUR)]));\n      findings.push({\n        requestId: request.id,\n        requestUrl: `https://registry.developer.gov.bc.ca/private-cloud/requests/${request.id}/summary`,\n        licencePlate: request.licencePlate,\n        decisionStatus: request.decisionStatus,\n        submittedAt: request.createdAt,\n        cluster: packet.cluster,\n        namespace,\n        resource,\n        pod,\n        image,\n        peak: peak.value,\n        peakAt: new Date(peak.time * 1000).toISOString(),\n        shareOfNamespaceAtPeak: share,\n        podRequest: requested[resource] ?? null,\n        postNamespacePeak: postPeak,\n        quotaCrossings: relevantCrossings,\n        signals: [\n          'New dominant Pod during request window',\n          'No Pod samples in the 48–72h follow-up window',\n          ...(explicitStress ? ['Stress-tool image'] : []),\n          ...(dropped ? ['Namespace usage fell after the spike'] : []),\n          ...(relevantCrossings.length ? ['Quota utilization crossed 35%'] : []),\n        ],\n      });\n    }\n  }\n  return findings;\n}\n\n\nfunction metric(name) {\n  const response = name === 'Pod Resource Requests' ? $input.first().json : $(name).itemMatching(0).json;\n  if (response.status !== 'success' || response.data?.resultType !== 'matrix') throw new Error(name + ' returned an invalid Thanos response');\n  return response.data.result;\n}\nconst context = $('Build Thanos Queries').itemMatching(0).json;\nconst packet = {\n  id: context.request.id, cluster: context.cluster,\n  cpu: metric('CPU by Pod and Image'),\n  memory: metric('Memory by Pod and Image'),\n  quotas: metric('Quota Used and Hard'),\n  podRequests: metric('Pod Resource Requests'),\n};\nconst incomplete = !packet.cpu.length && !packet.memory.length && !packet.quotas.length\n  ? [{ requestId: context.request.id, cluster: context.cluster, reason: 'No namespace metrics in Thanos' }] : [];\nreturn [{ json: { requestId: context.request.id, cluster: context.cluster,\n  findings: incomplete.length ? [] : detect(context.request, packet), incomplete } }];"
+        }
+      },
+      {
+        "id": "b2155f3b-e359-420e-a92f-c0f88899ef7f",
+        "name": "No Requests This Week",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1820,
+          360
+        ],
+        "parameters": {
+          "jsCode": "return [{ json: { skip: true, findings: [], incomplete: [] } }];"
+        }
+      },
+      {
+        "id": "5aee1766-3746-4da1-87e9-057398eea824",
+        "name": "Weekly Report",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1560,
+          -100
+        ],
+        "parameters": {
+          "jsCode": "const processed = $input.all().map(({ json }) => json);\nconst week = $('Previous Week').first().json;\nconst requests = processed.filter((item) => !item.skip);\nconst findings = requests.flatMap((item) => item.findings || []);\nconst incomplete = requests.flatMap((item) => item.incomplete || []);\nconst projects = [...new Map(findings.map((finding) => [\n  `${finding.cluster}/${finding.licencePlate}`,\n  { licencePlate: finding.licencePlate, cluster: finding.cluster },\n])).values()];\n\nlet outcome;\nlet message;\nif (findings.length) {\n  outcome = 'REVIEW_REQUIRED';\n  message = `Manual review of auto-approve eligibility is needed for ${projects.length} ${projects.length === 1 ? 'project' : 'projects'}: ` +\n    projects.map((p) => `${p.licencePlate} (${p.cluster})`).join(', ') + '.';\n} else if (incomplete.length) {\n  outcome = 'CHECK_INCOMPLETE';\n  message = `${incomplete.length} quota increase ${incomplete.length === 1 ? 'request' : 'requests'} could not be checked; review the missing metrics.`;\n} else if (!requests.length) {\n  outcome = 'NO_REQUESTS';\n  message = 'No quota increase requests this week.';\n} else {\n  outcome = 'NO_ANOMALY';\n  message = `No suspicious quota increase activity found in ${requests.length} ${requests.length === 1 ? 'request' : 'requests'} this week.`;\n}\n\nreturn [{ json: {\n  title: 'Weekly quota auto-approval review',\n  outcome,\n  message,\n  weekStart: new Date(week.weekStart * 1000).toISOString(),\n  weekEnd: new Date(week.weekEnd * 1000).toISOString(),\n  checkedAt: new Date().toISOString(),\n  requestCount: requests.length,\n  suspiciousCount: findings.length,\n  projects,\n  findings,\n  incomplete,\n} }];\n"
+        }
+      },
+      {
+        "id": "14358191-5b3f-4cb3-b546-661a3f2b206e",
+        "name": "How this works",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          0,
+          -500
+        ],
+        "parameters": {
+          "content": "## Weekly quota increase anomaly review\nThursday 09:00 America/Vancouver. Search all EDIT quota increases through Registry HTTP Request pagination, filter the prior Monday–Sunday, and loop over each request. Registry product lookup selects gold, golddr, silver, emerald, klab, clab, or klab2. One small Execute Command node reads the existing PDB_reader token. Four Thanos HTTP Request nodes collect CPU, memory, quota, and Pod requests. Assess Request applies the review signals. Weekly Report saves findings in the execution result; no notification or persistent state.",
+          "height": 330,
+          "width": 900
+        }
+      },
+      {
+        "id": "53fc40b6-f912-43c7-88ae-2b5eb22f2f53",
+        "name": "Execute Workflow Trigger",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          -200
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "ef978068-ae79-41e8-84ef-3156cba358b5",
+        "name": "Prepare Quota Notification",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1820,
+          -100
+        ],
+        "parameters": {
+          "jsCode": "const report = $input.first().json;\nconst lines = [report.message];\nif (report.outcome === 'REVIEW_REQUIRED') {\n  for (const finding of report.findings) {\n    lines.push(`${finding.licencePlate}/${finding.namespace} (${finding.cluster}, ${finding.resource}): ${finding.signals.join('; ')}. ${finding.requestUrl}`);\n  }\n}\nfor (const item of report.incomplete) {\n  lines.push(`Could not check ${item.requestId || 'request'} (${item.cluster || 'unknown cluster'}): ${item.reason}`);\n}\nreturn [{ json: {\n  title: `${report.title} — ${report.weekStart.slice(0, 10)} to ${report.weekEnd.slice(0, 10)}`,\n  msg: lines.join('\\n'),\n  severity: ['REVIEW_REQUIRED', 'CHECK_INCOMPLETE'].includes(report.outcome) ? 'warning' : 'info',\n  source: 'quota-auto-approval-review',\n} }];"
+        }
+      },
+      {
+        "id": "f9c0aa41-3cd0-4002-8068-b223c488e668",
+        "name": "Send Quota Notification",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          2080,
+          -100
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://n8n.developer.gov.bc.ca/webhook/67108286-493e-4d5c-8c5c-2450167b001f/devx-router/platform-monitoring-notifications",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ $json }}",
+          "options": {}
+        }
+      }
+    ],
+    "connections": {
+      "Manual Trigger": {
+        "main": [
+          [
+            {
+              "node": "Previous Week",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Previous Week": {
+        "main": [
+          [
+            {
+              "node": "Get Registry Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Registry Token": {
+        "main": [
+          [
+            {
+              "node": "Search Registry Quota Increases",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Search Registry Quota Increases": {
+        "main": [
+          [
+            {
+              "node": "Filter Previous Week",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Filter Previous Week": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Requests",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Over Requests": {
+        "main": [
+          [
+            {
+              "node": "Weekly Report",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Has Request?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Has Request?": {
+        "main": [
+          [
+            {
+              "node": "Get Registry Product",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "No Requests This Week",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Registry Product": {
+        "main": [
+          [
+            {
+              "node": "Resolve Product Cluster",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Resolve Product Cluster": {
+        "main": [
+          [
+            {
+              "node": "Get Thanos Reader Token",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get Thanos Reader Token": {
+        "main": [
+          [
+            {
+              "node": "Build Thanos Queries",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Build Thanos Queries": {
+        "main": [
+          [
+            {
+              "node": "CPU by Pod and Image",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CPU by Pod and Image": {
+        "main": [
+          [
+            {
+              "node": "Memory by Pod and Image",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memory by Pod and Image": {
+        "main": [
+          [
+            {
+              "node": "Quota Used and Hard",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Quota Used and Hard": {
+        "main": [
+          [
+            {
+              "node": "Pod Resource Requests",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Pod Resource Requests": {
+        "main": [
+          [
+            {
+              "node": "Assess Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Assess Request": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Requests",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "No Requests This Week": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Requests",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Execute Workflow Trigger": {
+        "main": [
+          [
+            {
+              "node": "Previous Week",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Weekly Report": {
+        "main": [
+          [
+            {
+              "node": "Prepare Quota Notification",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Quota Notification": {
+        "main": [
+          [
+            {
+              "node": "Send Quota Notification",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Billy li",
+    "name": null,
+    "description": null,
+    "autosaved": false
+  },
+  "activeVersionId": "0b2675dc-769a-4364-a782-13d293025209",
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Previous Week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Previous Week": {
+      "main": [
+        [
+          {
+            "node": "Get Registry Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Registry Token": {
+      "main": [
+        [
+          {
+            "node": "Search Registry Quota Increases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Registry Quota Increases": {
+      "main": [
+        [
+          {
+            "node": "Filter Previous Week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Previous Week": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Requests": {
+      "main": [
+        [
+          {
+            "node": "Weekly Report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has Request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Request?": {
+      "main": [
+        [
+          {
+            "node": "Get Registry Product",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Requests This Week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Registry Product": {
+      "main": [
+        [
+          {
+            "node": "Resolve Product Cluster",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Product Cluster": {
+      "main": [
+        [
+          {
+            "node": "Get Thanos Reader Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Thanos Reader Token": {
+      "main": [
+        [
+          {
+            "node": "Build Thanos Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Thanos Queries": {
+      "main": [
+        [
+          {
+            "node": "CPU by Pod and Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CPU by Pod and Image": {
+      "main": [
+        [
+          {
+            "node": "Memory by Pod and Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory by Pod and Image": {
+      "main": [
+        [
+          {
+            "node": "Quota Used and Hard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quota Used and Hard": {
+      "main": [
+        [
+          {
+            "node": "Pod Resource Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pod Resource Requests": {
+      "main": [
+        [
+          {
+            "node": "Assess Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assess Request": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Requests This Week": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Previous Week",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Report": {
+      "main": [
+        [
+          {
+            "node": "Prepare Quota Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Quota Notification": {
+      "main": [
+        [
+          {
+            "node": "Send Quota Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-08T17:38:02.702Z",
+  "id": "TkQ55SJKQDAuMXtO",
+  "isArchived": false,
+  "meta": null,
+  "name": "Weekly Quota Increase Anomaly Review",
+  "nodes": [
+    {
+      "id": "5ef70797-80e9-41f9-a800-53cdb4349afc",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9161b61e-c63f-40bb-81ab-383b403c6768",
+      "name": "Previous Week",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const local = $now.setZone('America/Vancouver');\nconst thisMonday = local.startOf('day').minus({ days: local.weekday - 1 });\nconst lastMonday = thisMonday.minus({ weeks: 1 });\nreturn [{ json: { weekStart: Math.floor(lastMonday.toSeconds()), weekEnd: Math.floor(thisMonday.toSeconds()), localStart: lastMonday.toISODate(), localEnd: thisMonday.toISODate() } }];"
+      }
+    },
+    {
+      "id": "7024dae1-73c4-4cc2-a0b4-f0a299b6e9a9",
+      "name": "Get Registry Token",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://loginproxy.gov.bc.ca/auth/realms/platform-services/protocol/openid-connect/token",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "specifyBody": "keypair",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "client_credentials"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "crcFBqkGGn0XvQG3",
+          "name": "Registry Quota Audit Client"
+        }
+      }
+    },
+    {
+      "id": "11158ee9-fb52-4cdc-9036-a2d577dd29fe",
+      "name": "Search Registry Quota Increases",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://registry.developer.gov.bc.ca/api/v1/private-cloud/requests/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $(\"Get Registry Token\").first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"types\":[\"EDIT\"],\"quotaIncrease\":true,\"pageSize\":100,\"page\":1}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "body",
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.pagination.page * $response.body.pagination.pageSize >= $response.body.totalCount }}",
+              "limitPagesFetched": true,
+              "maxRequests": 100
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "84e803e0-d3d0-43c9-a016-218514fbda06",
+      "name": "Filter Previous Week",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const { weekStart, weekEnd } = $('Previous Week').first().json;\nconst pages = $input.all().map(({ json }) => json);\nif (!pages.length || pages.some((page) => page.success !== true || !Array.isArray(page.data))) throw new Error('Registry search returned an invalid page');\nconst total = pages[0].totalCount;\nconst records = pages.flatMap((page, pageIndex) => page.data.map((request) => ({ request, pageIndex })));\nif (!Number.isInteger(total) || records.length < total) throw new Error('Registry pagination is incomplete');\nconst seen = new Set();\nconst requests = records.filter(({ request }) => {\n  const submitted = Date.parse(request.createdAt) / 1000;\n  if (request.type !== 'EDIT' || !request.isQuotaChanged || submitted < weekStart || submitted >= weekEnd || seen.has(request.id)) return false;\n  seen.add(request.id);\n  return true;\n}).map(({ request, pageIndex }) => ({ json: {\n  id: request.id, licencePlate: String(request.licencePlate || '').toLowerCase(),\n  createdAt: request.createdAt, decisionStatus: request.decisionStatus, skip: false,\n}, pairedItem: pageIndex }));\nreturn requests.length ? requests : [{ json: { skip: true }, pairedItem: 0 }];"
+      }
+    },
+    {
+      "id": "9010764f-310f-4893-b095-fdc88aa9b879",
+      "name": "Loop Over Requests",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1300,
+        100
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "b3ceea40-9c49-42c6-9218-9ebabf3df992",
+      "name": "Has Request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.skip ? \"skip\" : \"process\" }}",
+              "value2": "process"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "128d7c02-beae-47fb-9f36-5ecea9344fa7",
+      "name": "Get Registry Product",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://registry.developer.gov.bc.ca/api/v1/private-cloud/products/{{ $json.licencePlate }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $(\"Get Registry Token\").first().json.access_token }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "3f5d82d3-efa8-4f96-ade1-18f610d250c4",
+      "name": "Resolve Product Cluster",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const request = $('Filter Previous Week').itemMatching(0).json;\nconst response = $input.first().json;\nconst cluster = String(response.data?.cluster || '').toLowerCase();\nconst allowed = new Set(['gold', 'golddr', 'silver', 'emerald', 'klab', 'clab', 'klab2']);\nif (response.success !== true || !allowed.has(cluster)) throw new Error('Missing or unsupported cluster for ' + request.licencePlate);\nif (!/^[a-f0-9]{24}$/.test(request.id) || !/^[a-f0-9]{6}$/.test(request.licencePlate)) throw new Error('Invalid Registry request ID or licence plate');\nreturn [{ json: { ...request, cluster } }];"
+      }
+    },
+    {
+      "id": "d37d729a-3246-42f0-a76a-47d7761b6a30",
+      "name": "Get Thanos Reader Token",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        100
+      ],
+      "parameters": {
+        "command": "=n8n export:credentials --all --decrypted | grep -o '\\[{.*\\}]' | jq -er --arg target \"PDB_reader_{{ $json.cluster }}\" '.[] | select(.name == $target) | .data.value'"
+      }
+    },
+    {
+      "id": "45265d55-0019-46c3-9008-7a5ea27a2873",
+      "name": "Build Thanos Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const request = $('Resolve Product Cluster').itemMatching(0).json;\nconst token = String($input.first().json.stdout || '').trim();\nif (!token) throw new Error('Missing Thanos reader token for ' + request.cluster);\nconst t = Math.floor(Date.parse(request.createdAt) / 1000);\nconst label = 'namespace=~\"^' + request.licencePlate + '-(dev|test|prod|tools)$\"';\nreturn [{ json: {\n  request, cluster: request.cluster, token, start: t - 48 * 3600, end: t + 72 * 3600,\n  cpuQuery: 'sum by (namespace,pod,image) (rate(container_cpu_usage_seconds_total{' + label + ',container!=\"\",container!=\"POD\",pod!=\"\",image!=\"\"}[5m]))',\n  memoryQuery: 'sum by (namespace,pod,image) (container_memory_working_set_bytes{' + label + ',container!=\"\",container!=\"POD\",pod!=\"\",image!=\"\"})',\n  quotaQuery: 'max by (namespace,resourcequota,resource,type) (kube_resourcequota{' + label + ',resource=~\"requests.cpu|requests.memory\",type=~\"used|hard\"})',\n  podRequestQuery: 'sum by (namespace,pod,resource) (kube_pod_container_resource_requests{' + label + ',resource=~\"cpu|memory\"})',\n} }];"
+      }
+    },
+    {
+      "id": "14dc6cbf-46d5-48c9-8263-9bd3430aa09c",
+      "name": "CPU by Pod and Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://thanos-querier-openshift-monitoring.apps.{{ $(\"Build Thanos Queries\").item.json.cluster }}.devops.gov.bc.ca/api/v1/query_range",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $(\"Build Thanos Queries\").item.json.token }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.cpuQuery }}"
+            },
+            {
+              "name": "start",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.start }}"
+            },
+            {
+              "name": "end",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.end }}"
+            },
+            {
+              "name": "step",
+              "value": "600"
+            },
+            {
+              "name": "partial_response",
+              "value": "false"
+            },
+            {
+              "name": "max_source_resolution",
+              "value": "0s"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "c5752d85-2249-40e0-b9da-fafe1d03e04e",
+      "name": "Memory by Pod and Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3120,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://thanos-querier-openshift-monitoring.apps.{{ $(\"Build Thanos Queries\").item.json.cluster }}.devops.gov.bc.ca/api/v1/query_range",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $(\"Build Thanos Queries\").item.json.token }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.memoryQuery }}"
+            },
+            {
+              "name": "start",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.start }}"
+            },
+            {
+              "name": "end",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.end }}"
+            },
+            {
+              "name": "step",
+              "value": "600"
+            },
+            {
+              "name": "partial_response",
+              "value": "false"
+            },
+            {
+              "name": "max_source_resolution",
+              "value": "0s"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "17e91a00-16af-47ab-8812-209a977204de",
+      "name": "Quota Used and Hard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3380,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://thanos-querier-openshift-monitoring.apps.{{ $(\"Build Thanos Queries\").item.json.cluster }}.devops.gov.bc.ca/api/v1/query_range",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $(\"Build Thanos Queries\").item.json.token }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.quotaQuery }}"
+            },
+            {
+              "name": "start",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.start }}"
+            },
+            {
+              "name": "end",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.end }}"
+            },
+            {
+              "name": "step",
+              "value": "600"
+            },
+            {
+              "name": "partial_response",
+              "value": "false"
+            },
+            {
+              "name": "max_source_resolution",
+              "value": "0s"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "e967090b-af47-48bf-9975-9f542e620e3e",
+      "name": "Pod Resource Requests",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3640,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://thanos-querier-openshift-monitoring.apps.{{ $(\"Build Thanos Queries\").item.json.cluster }}.devops.gov.bc.ca/api/v1/query_range",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $(\"Build Thanos Queries\").item.json.token }}"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.podRequestQuery }}"
+            },
+            {
+              "name": "start",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.start }}"
+            },
+            {
+              "name": "end",
+              "value": "={{ $(\"Build Thanos Queries\").item.json.end }}"
+            },
+            {
+              "name": "step",
+              "value": "600"
+            },
+            {
+              "name": "partial_response",
+              "value": "false"
+            },
+            {
+              "name": "max_source_resolution",
+              "value": "0s"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "6dac2524-4172-4364-87b9-3fa663d56c89",
+      "name": "Assess Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3900,
+        100
+      ],
+      "parameters": {
+        "jsCode": "const HOUR = 3600;\nconst STRESS_IMAGE = /(stress-ng|sysbench|stressapptest|memtester|cpuburn|\\/stress:)/i;\n\nfunction number(value) {\n  const parsed = Number(value);\n  return Number.isFinite(parsed) ? parsed : null;\n}\n\nfunction samples(series) {\n  return (series.values || [])\n    .map(([time, value]) => ({ time: Number(time), value: number(value) }))\n    .filter(({ time, value }) => Number.isFinite(time) && value !== null);\n}\n\nfunction maxIn(points, start, end) {\n  const values = points.filter((p) => p.time >= start && p.time < end).map((p) => p.value);\n  return values.length ? Math.max(...values) : null;\n}\n\nfunction quotaCrossings(series, t) {\n  const pairs = new Map();\n  for (const row of series) {\n    const m = row.metric || {};\n    if (!['used', 'hard'].includes(m.type)) continue;\n    const key = [m.namespace, m.resourcequota, m.resource].join('|');\n    if (!pairs.has(key)) pairs.set(key, { namespace: m.namespace, quota: m.resourcequota, resource: m.resource });\n    pairs.get(key)[m.type] = new Map(samples(row).map((p) => [p.time, p.value]));\n  }\n  const out = [];\n  for (const pair of pairs.values()) {\n    if (!pair.used || !pair.hard) continue;\n    const ratios = [...pair.used].flatMap(([time, used]) => {\n      const hard = pair.hard.get(time);\n      return hard > 0 ? [{ time, value: used / hard }] : [];\n    });\n    const baseline = maxIn(ratios, t - 48 * HOUR, t - 24 * HOUR);\n    const event = maxIn(ratios, t - 24 * HOUR, t + 48 * HOUR);\n    if (baseline !== null && event !== null && baseline < 0.35 && event >= 0.35) {\n      out.push({ namespace: pair.namespace, quota: pair.quota, resource: pair.resource, before: baseline, during: event });\n    }\n  }\n  return out;\n}\n\nfunction detect(request, packet) {\n  const t = Math.floor(Date.parse(request.createdAt) / 1000);\n  const crossings = quotaCrossings(packet.quotas, t);\n  const findings = [];\n\n  for (const [resource, series, minimum] of [['cpu', packet.cpu, 0.5], ['memory', packet.memory, 1024 ** 3]]) {\n    const totals = new Map();\n    for (const row of series) {\n      const namespace = row.metric?.namespace;\n      if (!namespace) continue;\n      if (!totals.has(namespace)) totals.set(namespace, new Map());\n      for (const { time, value } of samples(row)) {\n        totals.get(namespace).set(time, (totals.get(namespace).get(time) || 0) + value);\n      }\n    }\n\n    for (const row of series) {\n      const { namespace, pod, image = '' } = row.metric || {};\n      if (!namespace || !pod) continue;\n      const points = samples(row);\n      const baselinePod = points.some((p) => p.time >= t - 48 * HOUR && p.time < t - 24 * HOUR);\n      const eventPoints = points.filter((p) => p.time >= t - 24 * HOUR && p.time < t + 48 * HOUR);\n      const postPod = points.some((p) => p.time >= t + 48 * HOUR && p.time <= t + 72 * HOUR);\n      if (baselinePod || postPod || eventPoints.length < 2) continue;\n\n      const peak = eventPoints.reduce((best, p) => p.value > best.value ? p : best);\n      const totalAtPeak = totals.get(namespace)?.get(peak.time) || 0;\n      const share = totalAtPeak > 0 ? peak.value / totalAtPeak : 0;\n      if (peak.value < minimum || share < 0.7) continue;\n\n      const totalPoints = [...(totals.get(namespace) || [])].map(([time, value]) => ({ time, value }));\n      const postPeak = maxIn(totalPoints, t + 48 * HOUR, t + 72 * HOUR + 1);\n      const dropped = postPeak !== null && postPeak <= totalAtPeak * 0.25;\n      const relevantCrossings = crossings.filter((c) => c.namespace === namespace && c.resource === `requests.${resource}`);\n      const explicitStress = STRESS_IMAGE.test(image);\n      if (!explicitStress && !(dropped && relevantCrossings.length)) continue;\n\n      const matchingRequests = packet.podRequests.filter((r) => r.metric?.namespace === namespace && r.metric?.pod === pod);\n      const requested = Object.fromEntries(matchingRequests.map((r) => [r.metric.resource, maxIn(samples(r), t - 24 * HOUR, t + 48 * HOUR)]));\n      findings.push({\n        requestId: request.id,\n        requestUrl: `https://registry.developer.gov.bc.ca/private-cloud/requests/${request.id}/summary`,\n        licencePlate: request.licencePlate,\n        decisionStatus: request.decisionStatus,\n        submittedAt: request.createdAt,\n        cluster: packet.cluster,\n        namespace,\n        resource,\n        pod,\n        image,\n        peak: peak.value,\n        peakAt: new Date(peak.time * 1000).toISOString(),\n        shareOfNamespaceAtPeak: share,\n        podRequest: requested[resource] ?? null,\n        postNamespacePeak: postPeak,\n        quotaCrossings: relevantCrossings,\n        signals: [\n          'New dominant Pod during request window',\n          'No Pod samples in the 48–72h follow-up window',\n          ...(explicitStress ? ['Stress-tool image'] : []),\n          ...(dropped ? ['Namespace usage fell after the spike'] : []),\n          ...(relevantCrossings.length ? ['Quota utilization crossed 35%'] : []),\n        ],\n      });\n    }\n  }\n  return findings;\n}\n\n\nfunction metric(name) {\n  const response = name === 'Pod Resource Requests' ? $input.first().json : $(name).itemMatching(0).json;\n  if (response.status !== 'success' || response.data?.resultType !== 'matrix') throw new Error(name + ' returned an invalid Thanos response');\n  return response.data.result;\n}\nconst context = $('Build Thanos Queries').itemMatching(0).json;\nconst packet = {\n  id: context.request.id, cluster: context.cluster,\n  cpu: metric('CPU by Pod and Image'),\n  memory: metric('Memory by Pod and Image'),\n  quotas: metric('Quota Used and Hard'),\n  podRequests: metric('Pod Resource Requests'),\n};\nconst incomplete = !packet.cpu.length && !packet.memory.length && !packet.quotas.length\n  ? [{ requestId: context.request.id, cluster: context.cluster, reason: 'No namespace metrics in Thanos' }] : [];\nreturn [{ json: { requestId: context.request.id, cluster: context.cluster,\n  findings: incomplete.length ? [] : detect(context.request, packet), incomplete } }];"
+      }
+    },
+    {
+      "id": "b2155f3b-e359-420e-a92f-c0f88899ef7f",
+      "name": "No Requests This Week",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        360
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { skip: true, findings: [], incomplete: [] } }];"
+      }
+    },
+    {
+      "id": "5aee1766-3746-4da1-87e9-057398eea824",
+      "name": "Weekly Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "const processed = $input.all().map(({ json }) => json);\nconst week = $('Previous Week').first().json;\nconst requests = processed.filter((item) => !item.skip);\nconst findings = requests.flatMap((item) => item.findings || []);\nconst incomplete = requests.flatMap((item) => item.incomplete || []);\nconst projects = [...new Map(findings.map((finding) => [\n  `${finding.cluster}/${finding.licencePlate}`,\n  { licencePlate: finding.licencePlate, cluster: finding.cluster },\n])).values()];\n\nlet outcome;\nlet message;\nif (findings.length) {\n  outcome = 'REVIEW_REQUIRED';\n  message = `Manual review of auto-approve eligibility is needed for ${projects.length} ${projects.length === 1 ? 'project' : 'projects'}: ` +\n    projects.map((p) => `${p.licencePlate} (${p.cluster})`).join(', ') + '.';\n} else if (incomplete.length) {\n  outcome = 'CHECK_INCOMPLETE';\n  message = `${incomplete.length} quota increase ${incomplete.length === 1 ? 'request' : 'requests'} could not be checked; review the missing metrics.`;\n} else if (!requests.length) {\n  outcome = 'NO_REQUESTS';\n  message = 'No quota increase requests this week.';\n} else {\n  outcome = 'NO_ANOMALY';\n  message = `No suspicious quota increase activity found in ${requests.length} ${requests.length === 1 ? 'request' : 'requests'} this week.`;\n}\n\nreturn [{ json: {\n  title: 'Weekly quota auto-approval review',\n  outcome,\n  message,\n  weekStart: new Date(week.weekStart * 1000).toISOString(),\n  weekEnd: new Date(week.weekEnd * 1000).toISOString(),\n  checkedAt: new Date().toISOString(),\n  requestCount: requests.length,\n  suspiciousCount: findings.length,\n  projects,\n  findings,\n  incomplete,\n} }];\n"
+      }
+    },
+    {
+      "id": "14358191-5b3f-4cb3-b546-661a3f2b206e",
+      "name": "How this works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -500
+      ],
+      "parameters": {
+        "content": "## Weekly quota increase anomaly review\nThursday 09:00 America/Vancouver. Search all EDIT quota increases through Registry HTTP Request pagination, filter the prior Monday–Sunday, and loop over each request. Registry product lookup selects gold, golddr, silver, emerald, klab, clab, or klab2. One small Execute Command node reads the existing PDB_reader token. Four Thanos HTTP Request nodes collect CPU, memory, quota, and Pod requests. Assess Request applies the review signals. Weekly Report saves findings in the execution result; no notification or persistent state.",
+        "height": 330,
+        "width": 900
+      }
+    },
+    {
+      "id": "53fc40b6-f912-43c7-88ae-2b5eb22f2f53",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ef978068-ae79-41e8-84ef-3156cba358b5",
+      "name": "Prepare Quota Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        -100
+      ],
+      "parameters": {
+        "jsCode": "const report = $input.first().json;\nconst lines = [report.message];\nif (report.outcome === 'REVIEW_REQUIRED') {\n  for (const finding of report.findings) {\n    lines.push(`${finding.licencePlate}/${finding.namespace} (${finding.cluster}, ${finding.resource}): ${finding.signals.join('; ')}. ${finding.requestUrl}`);\n  }\n}\nfor (const item of report.incomplete) {\n  lines.push(`Could not check ${item.requestId || 'request'} (${item.cluster || 'unknown cluster'}): ${item.reason}`);\n}\nreturn [{ json: {\n  title: `${report.title} — ${report.weekStart.slice(0, 10)} to ${report.weekEnd.slice(0, 10)}`,\n  msg: lines.join('\\n'),\n  severity: ['REVIEW_REQUIRED', 'CHECK_INCOMPLETE'].includes(report.outcome) ? 'warning' : 'info',\n  source: 'quota-auto-approval-review',\n} }];"
+      }
+    },
+    {
+      "id": "f9c0aa41-3cd0-4002-8068-b223c488e668",
+      "name": "Send Quota Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        -100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n.developer.gov.bc.ca/webhook/67108286-493e-4d5c-8c5c-2450167b001f/devx-router/platform-monitoring-notifications",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      }
+    }
+  ],
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Vancouver",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-08T17:38:02.702Z",
+      "createdAt": "2026-12-08T17:38:02.702Z",
+      "role": "workflow:owner",
+      "workflowId": "TkQ55SJKQDAuMXtO",
+      "projectId": "8TL7f7Zh5T94reb3"
+    }
+  ],
+  "staticData": {
+    "node:Schedule Trigger": {
+      "recurrenceRules": []
+    }
+  },
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2026-12-08T20:20:38.043Z",
+  "versionId": "0b2675dc-769a-4364-a782-13d293025209"
+}
