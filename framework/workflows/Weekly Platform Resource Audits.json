@@ -1,0 +1,332 @@
+{
+  "active": true,
+  "activeVersion": {
+    "updatedAt": "2026-12-08T20:18:32.088Z",
+    "createdAt": "2026-12-08T20:18:32.088Z",
+    "versionId": "ea2f16a5-8bf9-4f63-b402-20210697d00e",
+    "workflowId": "WU0TYMQ0fHlw9mGu",
+    "nodes": [
+      {
+        "id": "60bc1403-66bf-4fe8-bf7c-f40b6c0ebb70",
+        "name": "Weekly Schedule",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "weeks",
+                "weeksInterval": 1,
+                "triggerAtDay": [
+                  4
+                ],
+                "triggerAtHour": 9,
+                "triggerAtMinute": 0
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "c4eaf9df-2a78-454c-b06d-b2c14ced0421",
+        "name": "Manual Trigger",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          200
+        ],
+        "parameters": {}
+      },
+      {
+        "id": "a066a8d5-93fc-4dcf-8e50-879edf6c3b44",
+        "name": "Run PDB PolicyReport Audit",
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          320,
+          -100
+        ],
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "MyLWZYC29Xl3S2SC",
+            "mode": "id",
+            "cachedResultUrl": "/workflow/MyLWZYC29Xl3S2SC"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "id": "94a21984-ae0a-4a82-b243-73d668a16eb6",
+        "name": "Run Quota Auto-Approval Review",
+        "type": "n8n-nodes-base.executeWorkflow",
+        "typeVersion": 1.3,
+        "position": [
+          320,
+          150
+        ],
+        "parameters": {
+          "workflowId": {
+            "__rl": true,
+            "value": "TkQ55SJKQDAuMXtO",
+            "mode": "id",
+            "cachedResultUrl": "/workflow/TkQ55SJKQDAuMXtO"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": true
+          },
+          "options": {}
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "id": "2882fb0e-d3f1-4b61-a0cf-76e0df83aded",
+        "name": "How this works",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -160,
+          -500
+        ],
+        "parameters": {
+          "content": "## Weekly platform resource audits\nOne schedule: Thursday 09:00 America/Vancouver. Calls the PDB audit and quota auto-approval review as independent child workflows. Each child sends its own report. Manual Trigger is available for user-run checks.",
+          "height": 260,
+          "width": 700
+        }
+      }
+    ],
+    "connections": {
+      "Weekly Schedule": {
+        "main": [
+          [
+            {
+              "node": "Run PDB PolicyReport Audit",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Run Quota Auto-Approval Review",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Manual Trigger": {
+        "main": [
+          [
+            {
+              "node": "Run PDB PolicyReport Audit",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Run Quota Auto-Approval Review",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Billy li",
+    "name": null,
+    "description": null,
+    "autosaved": false
+  },
+  "activeVersionId": "ea2f16a5-8bf9-4f63-b402-20210697d00e",
+  "connections": {
+    "Weekly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Run PDB PolicyReport Audit",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run Quota Auto-Approval Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Run PDB PolicyReport Audit",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run Quota Auto-Approval Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-08T20:18:31.988Z",
+  "id": "WU0TYMQ0fHlw9mGu",
+  "isArchived": false,
+  "meta": null,
+  "name": "Weekly Platform Resource Audits",
+  "nodes": [
+    {
+      "id": "60bc1403-66bf-4fe8-bf7c-f40b6c0ebb70",
+      "name": "Weekly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                4
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c4eaf9df-2a78-454c-b06d-b2c14ced0421",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a066a8d5-93fc-4dcf-8e50-879edf6c3b44",
+      "name": "Run PDB PolicyReport Audit",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        -100
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MyLWZYC29Xl3S2SC",
+          "mode": "id",
+          "cachedResultUrl": "/workflow/MyLWZYC29Xl3S2SC"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "94a21984-ae0a-4a82-b243-73d668a16eb6",
+      "name": "Run Quota Auto-Approval Review",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        150
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "TkQ55SJKQDAuMXtO",
+          "mode": "id",
+          "cachedResultUrl": "/workflow/TkQ55SJKQDAuMXtO"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "2882fb0e-d3f1-4b61-a0cf-76e0df83aded",
+      "name": "How this works",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -500
+      ],
+      "parameters": {
+        "content": "## Weekly platform resource audits\nOne schedule: Thursday 09:00 America/Vancouver. Calls the PDB audit and quota auto-approval review as independent child workflows. Each child sends its own report. Manual Trigger is available for user-run checks.",
+        "height": 260,
+        "width": 700
+      }
+    }
+  ],
+  "pinData": null,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Vancouver",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "shared": [
+    {
+      "updatedAt": "2026-12-08T20:18:31.988Z",
+      "createdAt": "2026-12-08T20:18:31.988Z",
+      "role": "workflow:owner",
+      "workflowId": "WU0TYMQ0fHlw9mGu",
+      "projectId": "8TL7f7Zh5T94reb3"
+    }
+  ],
+  "staticData": {
+    "node:Weekly Schedule": {
+      "recurrenceRules": []
+    }
+  },
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2026-12-08T20:18:31.988Z",
+  "versionId": "ea2f16a5-8bf9-4f63-b402-20210697d00e"
+}
