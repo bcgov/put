@@ -1,9 +1,9 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-11-21T00:21:26.293Z",
-    "createdAt": "2026-11-21T00:21:26.293Z",
-    "versionId": "8e6e1dc8-9423-40d2-99cc-45e9d35312ba",
+    "updatedAt": "2026-12-08T20:20:37.500Z",
+    "createdAt": "2026-12-08T20:20:37.500Z",
+    "versionId": "78af91ab-7b6d-4c8b-abfa-ec22f8cd857c",
     "workflowId": "MyLWZYC29Xl3S2SC",
     "nodes": [
       {
@@ -72,26 +72,6 @@
         "position": [
           18688,
           7832
-        ]
-      },
-      {
-        "parameters": {
-          "rule": {
-            "interval": [
-              {
-                "field": "weeks",
-                "triggerAtHour": 22
-              }
-            ]
-          }
-        },
-        "id": "719aa04f-5a5e-4447-a07e-d6ce291d4529",
-        "name": "Schedule Trigger",
-        "type": "n8n-nodes-base.scheduleTrigger",
-        "typeVersion": 1,
-        "position": [
-          18688,
-          7640
         ]
       },
       {
@@ -227,6 +207,17 @@
           18848,
           7024
         ]
+      },
+      {
+        "id": "e6e66f02-e86f-4dd6-b9f8-c958e17a181b",
+        "name": "Execute Workflow Trigger",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1,
+        "position": [
+          18688,
+          7480
+        ],
+        "parameters": {}
       }
     ],
     "connections": {
@@ -278,17 +269,6 @@
         ]
       },
       "When clicking \"Execute Workflow\"": {
-        "main": [
-          [
-            {
-              "node": "Clusters",
-              "type": "main",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Schedule Trigger": {
         "main": [
           [
             {
@@ -397,6 +377,17 @@
             }
           ]
         ]
+      },
+      "Execute Workflow Trigger": {
+        "main": [
+          [
+            {
+              "node": "Clusters",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
       }
     },
     "authors": "Billy li",
@@ -404,7 +395,7 @@
     "description": null,
     "autosaved": false
   },
-  "activeVersionId": "8e6e1dc8-9423-40d2-99cc-45e9d35312ba",
+  "activeVersionId": "78af91ab-7b6d-4c8b-abfa-ec22f8cd857c",
   "connections": {
     "Prepare PDB Notification": {
       "main": [
@@ -454,17 +445,6 @@
       ]
     },
     "When clicking \"Execute Workflow\"": {
-      "main": [
-        [
-          {
-            "node": "Clusters",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Schedule Trigger": {
       "main": [
         [
           {
@@ -573,6 +553,17 @@
           }
         ]
       ]
+    },
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Clusters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "createdAt": "2026-09-16T21:47:44.742Z",
@@ -647,26 +638,6 @@
       "position": [
         18688,
         7832
-      ]
-    },
-    {
-      "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "weeks",
-              "triggerAtHour": 22
-            }
-          ]
-        }
-      },
-      "id": "719aa04f-5a5e-4447-a07e-d6ce291d4529",
-      "name": "Schedule Trigger",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1,
-      "position": [
-        18688,
-        7640
       ]
     },
     {
@@ -802,6 +773,17 @@
         18848,
         7024
       ]
+    },
+    {
+      "id": "e6e66f02-e86f-4dd6-b9f8-c958e17a181b",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        18688,
+        7480
+      ],
+      "parameters": {}
     }
   ],
   "pinData": {},
@@ -825,7 +807,7 @@
     }
   },
   "tags": [],
-  "triggerCount": 1,
-  "updatedAt": "2026-11-21T00:21:26.291Z",
-  "versionId": "8e6e1dc8-9423-40d2-99cc-45e9d35312ba"
+  "triggerCount": 0,
+  "updatedAt": "2026-12-08T20:20:37.497Z",
+  "versionId": "78af91ab-7b6d-4c8b-abfa-ec22f8cd857c"
 }
