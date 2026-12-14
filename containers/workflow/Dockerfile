@@ -1,5 +1,5 @@
-# Node 22 LTS on UBI9 so globalThis.File is present
-FROM registry.access.redhat.com/ubi9/nodejs-22
+# n8n 2.50 requires Node 24
+FROM registry.access.redhat.com/ubi9/nodejs-24
 
 ENV HOME=/opt/app-root/src \
       TZ=America/Vancouver \
@@ -21,6 +21,7 @@ RUN dnf -y install \
       make \
       jq \
       python3 \
+      && dnf -y upgrade ca-certificates \
       && dnf clean all
 
 RUN curl -fsSL https://downloads-openshift-console.apps.gold.devops.gov.bc.ca/amd64/linux/oc.tar -o /tmp/oc.tar && \
@@ -28,10 +29,11 @@ RUN curl -fsSL https://downloads-openshift-console.apps.gold.devops.gov.bc.ca/am
       mv /tmp/oc /usr/bin/oc && \
       rm -f /tmp/oc.tar
 
-RUN npm install -g npm && npm install -g n8n
-
 # ---- OpenShift-friendly writable dirs ----
-RUN mkdir -p /data $HOME/.n8n && \
+RUN npm install -g npm@11.7.0 && \
+      npm install -g n8n@2.50.11 && \
+      npm cache clean --force && \
+      mkdir -p /data $HOME/.n8n && \
       mkdir -p /opt/app-root/src/.n8n-files && \
       chgrp -R 0 /data $HOME && \
       chmod -R g+rwX /data $HOME
