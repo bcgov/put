@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2025-12-23T22:20:38.124Z",
-    "createdAt": "2025-12-23T22:20:38.124Z",
     "versionId": "42cac44b-346b-44bf-b28f-08c1ab78d330",
     "workflowId": "50",
     "nodes": [
@@ -187,10 +185,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "system migration",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2025-12-23T22:20:38.124Z",
+    "updatedAt": "2025-12-23T22:20:38.124Z"
   },
   "activeVersionId": "42cac44b-346b-44bf-b28f-08c1ab78d330",
   "connections": {
@@ -265,6 +266,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Force Activate webhooks (Automatic)",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -388,26 +390,26 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "50",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
-      "id": "10",
-      "name": "Utility"
+      "id": "2",
+      "name": "Trigger",
+      "createdAt": "2023-04-28T17:02:25.793Z",
+      "updatedAt": "2023-04-28T17:02:25.793Z"
     },
     {
-      "updatedAt": "2023-04-28T17:02:25.793Z",
-      "createdAt": "2023-04-28T17:02:25.793Z",
-      "id": "2",
-      "name": "Trigger"
+      "id": "10",
+      "name": "Utility",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "triggerCount": 1,
