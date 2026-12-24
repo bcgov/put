@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-23T20:19:06.889Z",
-    "createdAt": "2026-06-23T20:19:05.073Z",
     "versionId": "ddd2bc8d-6f0c-4840-bfbc-4742ebfad8b7",
     "workflowId": "32",
     "nodes": [
@@ -487,10 +485,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version ddd2bc8d",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-06-23T20:19:05.073Z",
+    "updatedAt": "2026-06-23T20:19:06.889Z"
   },
   "activeVersionId": "ddd2bc8d-6f0c-4840-bfbc-4742ebfad8b7",
   "connections": {
@@ -633,6 +634,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Patroni CLAB (HELM)",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -988,26 +990,26 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "32",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-28T17:06:56.029Z",
-      "createdAt": "2023-04-28T17:06:56.029Z",
       "id": "4",
-      "name": "Test"
+      "name": "Test",
+      "createdAt": "2023-04-28T17:06:56.029Z",
+      "updatedAt": "2023-04-28T17:06:56.029Z"
     }
   ],
   "triggerCount": 0,
