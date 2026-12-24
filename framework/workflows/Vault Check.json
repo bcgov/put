@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-23T20:22:24.305Z",
-    "createdAt": "2026-06-23T20:22:22.612Z",
     "versionId": "f21aaf0b-972f-48f1-ac6b-bb5e53a8f0c0",
     "workflowId": "12",
     "nodes": [
@@ -605,10 +603,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version f21aaf0b",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-06-23T20:22:22.612Z",
+    "updatedAt": "2026-06-23T20:22:24.305Z"
   },
   "activeVersionId": "f21aaf0b-972f-48f1-ac6b-bb5e53a8f0c0",
   "connections": {
@@ -802,6 +803,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Vault Check",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -1225,11 +1227,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "12",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": {
@@ -1239,16 +1241,16 @@
   },
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-28T17:06:56.029Z",
-      "createdAt": "2023-04-28T17:06:56.029Z",
       "id": "4",
-      "name": "Test"
+      "name": "Test",
+      "createdAt": "2023-04-28T17:06:56.029Z",
+      "updatedAt": "2023-04-28T17:06:56.029Z"
     }
   ],
   "triggerCount": 0,
