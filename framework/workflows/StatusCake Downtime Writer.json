@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-10T03:32:35.255Z",
-    "createdAt": "2026-06-10T03:32:31.290Z",
     "versionId": "38bef1fc-8649-4348-9734-e56639ad39f3",
     "workflowId": "YcLl5FgCPcdk1Oay",
     "nodes": [
@@ -517,10 +515,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version 38bef1fc",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-06-10T03:32:31.290Z",
+    "updatedAt": "2026-06-10T03:32:35.255Z"
   },
   "activeVersionId": "38bef1fc-8649-4348-9734-e56639ad39f3",
   "connections": {
@@ -647,6 +648,7 @@
   "isArchived": false,
   "meta": null,
   "name": "StatusCake Downtime Writer",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -841,17 +843,20 @@
   },
   "shared": [
     {
-      "updatedAt": "2026-06-09T00:22:27.668Z",
-      "createdAt": "2026-06-09T00:22:27.668Z",
       "role": "workflow:owner",
       "workflowId": "YcLl5FgCPcdk1Oay",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2026-06-09T00:22:27.668Z",
+      "updatedAt": "2026-06-09T00:22:27.668Z"
     }
   ],
   "staticData": {
     "node:Schedule Trigger": {
       "recurrenceRules": [
-        21
+        6
+      ],
+      "recurrenceRuleSignatures": [
+        "hours:3"
       ]
     }
   },
