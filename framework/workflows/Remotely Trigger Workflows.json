@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2025-12-23T22:20:38.124Z",
-    "createdAt": "2025-12-23T22:20:38.124Z",
     "versionId": "cd58c814-f7ca-49d4-ba82-469c2b42f21e",
     "workflowId": "47",
     "nodes": [
@@ -72,10 +70,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "system migration",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2025-12-23T22:20:38.124Z",
+    "updatedAt": "2025-12-23T22:20:38.124Z"
   },
   "activeVersionId": "cd58c814-f7ca-49d4-ba82-469c2b42f21e",
   "connections": {
@@ -96,6 +97,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Remotely Trigger Workflows",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -158,32 +160,32 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "47",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
-      "id": "10",
-      "name": "Utility"
-    },
-    {
-      "updatedAt": "2023-04-28T17:02:25.793Z",
-      "createdAt": "2023-04-28T17:02:25.793Z",
       "id": "2",
-      "name": "Trigger"
+      "name": "Trigger",
+      "createdAt": "2023-04-28T17:02:25.793Z",
+      "updatedAt": "2023-04-28T17:02:25.793Z"
+    },
+    {
+      "id": "10",
+      "name": "Utility",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "triggerCount": 1,
