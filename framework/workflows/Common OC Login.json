@@ -42,6 +42,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Common OC Login",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -126,38 +127,38 @@
   "settings": {},
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "36",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
-      "id": "6",
-      "name": "Example"
-    },
-    {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
-      "id": "7",
-      "name": "OpenShift"
-    },
-    {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "id": "5",
-      "name": "Template"
+      "name": "Template",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
+    },
+    {
+      "id": "6",
+      "name": "Example",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
+    },
+    {
+      "id": "7",
+      "name": "OpenShift",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "triggerCount": 0,
