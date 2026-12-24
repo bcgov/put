@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-12-02T18:16:39.893Z",
-    "createdAt": "2026-12-02T18:16:39.893Z",
     "versionId": "222c0ec3-6b6c-4e02-a4f7-8f06386dd647",
     "workflowId": "14",
     "nodes": [
@@ -444,10 +442,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-12-02T18:16:39.893Z",
+    "updatedAt": "2026-12-02T18:16:39.893Z"
   },
   "activeVersionId": "222c0ec3-6b6c-4e02-a4f7-8f06386dd647",
   "connections": {
@@ -600,6 +601,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Patroni Main",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -904,11 +906,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "14",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": {
@@ -918,16 +920,16 @@
   },
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-28T17:06:56.029Z",
-      "createdAt": "2023-04-28T17:06:56.029Z",
       "id": "4",
-      "name": "Test"
+      "name": "Test",
+      "createdAt": "2023-04-28T17:06:56.029Z",
+      "updatedAt": "2023-04-28T17:06:56.029Z"
     }
   ],
   "triggerCount": 0,
