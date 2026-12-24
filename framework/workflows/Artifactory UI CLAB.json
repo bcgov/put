@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2025-12-23T22:20:38.191Z",
-    "createdAt": "2025-12-23T22:20:38.191Z",
     "versionId": "af79f37a-dffc-4346-bacf-98af58dd338e",
     "workflowId": "68",
     "nodes": [
@@ -120,10 +118,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "system migration",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2025-12-23T22:20:38.191Z",
+    "updatedAt": "2025-12-23T22:20:38.191Z"
   },
   "activeVersionId": "af79f37a-dffc-4346-bacf-98af58dd338e",
   "connections": {
@@ -160,6 +161,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Artifactory UI CLAB",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -254,32 +256,32 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-05-04T19:58:23.561Z",
-      "createdAt": "2023-05-04T19:58:23.561Z",
       "role": "workflow:owner",
       "workflowId": "68",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-05-04T19:58:23.561Z",
+      "updatedAt": "2023-05-04T19:58:23.561Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-28T17:06:56.029Z",
-      "createdAt": "2023-04-28T17:06:56.029Z",
       "id": "4",
-      "name": "Test"
+      "name": "Test",
+      "createdAt": "2023-04-28T17:06:56.029Z",
+      "updatedAt": "2023-04-28T17:06:56.029Z"
     },
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "id": "9",
-      "name": "Platform"
+      "name": "Platform",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "triggerCount": 0,
