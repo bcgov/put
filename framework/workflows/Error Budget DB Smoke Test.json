@@ -31,6 +31,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Error Budget DB Smoke Test",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -110,11 +111,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2026-04-22T20:36:39.760Z",
-      "createdAt": "2026-04-22T20:36:39.760Z",
       "role": "workflow:owner",
       "workflowId": "8VF7MyqqMrOwgi2A",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2026-04-22T20:36:39.760Z",
+      "updatedAt": "2026-04-22T20:36:39.760Z"
     }
   ],
   "staticData": null,
