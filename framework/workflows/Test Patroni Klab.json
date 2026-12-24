@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-23T20:21:53.278Z",
-    "createdAt": "2026-06-23T20:21:51.550Z",
     "versionId": "3d601548-4faf-4bf0-be49-7ce4b279e668",
     "workflowId": "77",
     "nodes": [
@@ -618,10 +616,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version 3d601548",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-06-23T20:21:51.550Z",
+    "updatedAt": "2026-06-23T20:21:53.278Z"
   },
   "activeVersionId": "3d601548-4faf-4bf0-be49-7ce4b279e668",
   "connections": {
@@ -815,6 +816,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Test Patroni Klab",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -1250,11 +1252,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-08-18T19:33:56.852Z",
-      "createdAt": "2023-08-18T19:33:56.852Z",
       "role": "workflow:owner",
       "workflowId": "77",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-08-18T19:33:56.852Z",
+      "updatedAt": "2023-08-18T19:33:56.852Z"
     }
   ],
   "staticData": null,
