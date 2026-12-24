@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-23T20:19:45.287Z",
-    "createdAt": "2026-06-23T20:19:41.587Z",
     "versionId": "67dc1ba0-f488-47e4-bd0f-b985b5da701a",
     "workflowId": "34",
     "nodes": [
@@ -507,10 +505,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version 67dc1ba0",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-06-23T20:19:41.587Z",
+    "updatedAt": "2026-06-23T20:19:45.287Z"
   },
   "activeVersionId": "67dc1ba0-f488-47e4-bd0f-b985b5da701a",
   "connections": {
@@ -675,6 +676,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Patroni CLAB (Reference) - Switch Leader",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -1028,26 +1030,26 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "34",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-28T17:06:56.029Z",
-      "createdAt": "2023-04-28T17:06:56.029Z",
       "id": "4",
-      "name": "Test"
+      "name": "Test",
+      "createdAt": "2023-04-28T17:06:56.029Z",
+      "updatedAt": "2023-04-28T17:06:56.029Z"
     }
   ],
   "triggerCount": 0,
