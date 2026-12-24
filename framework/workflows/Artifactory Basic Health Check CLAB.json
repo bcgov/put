@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-10-01T16:47:55.878Z",
-    "createdAt": "2026-10-01T16:47:55.878Z",
     "versionId": "5964a694-b495-475d-82e9-13bcdf20bdc9",
     "workflowId": "3",
     "nodes": [
@@ -450,10 +448,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-10-01T16:47:55.878Z",
+    "updatedAt": "2026-10-01T16:47:55.878Z"
   },
   "activeVersionId": "5964a694-b495-475d-82e9-13bcdf20bdc9",
   "connections": {
@@ -591,6 +592,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Artifactory Basic Health Check CLAB",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -915,11 +917,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "3",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": {
@@ -929,16 +931,16 @@
   },
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-28T17:06:56.029Z",
-      "createdAt": "2023-04-28T17:06:56.029Z",
       "id": "4",
-      "name": "Test"
+      "name": "Test",
+      "createdAt": "2023-04-28T17:06:56.029Z",
+      "updatedAt": "2023-04-28T17:06:56.029Z"
     }
   ],
   "triggerCount": 0,
