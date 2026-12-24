@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-12-08T20:18:32.088Z",
-    "createdAt": "2026-12-08T20:18:32.088Z",
     "versionId": "ea2f16a5-8bf9-4f63-b402-20210697d00e",
     "workflowId": "WU0TYMQ0fHlw9mGu",
     "nodes": [
@@ -148,10 +146,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-12-08T20:18:32.088Z",
+    "updatedAt": "2026-12-08T20:18:32.088Z"
   },
   "activeVersionId": "ea2f16a5-8bf9-4f63-b402-20210697d00e",
   "connections": {
@@ -193,6 +194,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Weekly Platform Resource Audits",
+  "nodeGroups": [],
   "nodes": [
     {
       "id": "60bc1403-66bf-4fe8-bf7c-f40b6c0ebb70",
@@ -313,16 +315,21 @@
   },
   "shared": [
     {
-      "updatedAt": "2026-12-08T20:18:31.988Z",
-      "createdAt": "2026-12-08T20:18:31.988Z",
       "role": "workflow:owner",
       "workflowId": "WU0TYMQ0fHlw9mGu",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2026-12-08T20:18:31.988Z",
+      "updatedAt": "2026-12-08T20:18:31.988Z"
     }
   ],
   "staticData": {
     "node:Weekly Schedule": {
-      "recurrenceRules": []
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
     }
   },
   "tags": [],
