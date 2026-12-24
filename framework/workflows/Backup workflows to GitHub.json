@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2025-12-23T22:20:38.124Z",
-    "createdAt": "2025-12-23T22:20:38.124Z",
     "versionId": "70cba803-c9f9-4c37-a3c1-8768eb4d5d4d",
     "workflowId": "72",
     "nodes": [
@@ -481,10 +479,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "system migration",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2025-12-23T22:20:38.124Z",
+    "updatedAt": "2025-12-23T22:20:38.124Z"
   },
   "activeVersionId": "70cba803-c9f9-4c37-a3c1-8768eb4d5d4d",
   "connections": {
@@ -667,6 +668,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Backup workflows to GitHub",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -972,25 +974,30 @@
   "settings": {},
   "shared": [
     {
-      "updatedAt": "2023-05-11T18:02:38.293Z",
-      "createdAt": "2023-05-11T18:02:38.293Z",
       "role": "workflow:owner",
       "workflowId": "72",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-05-11T18:02:38.293Z",
+      "updatedAt": "2023-05-11T18:02:38.293Z"
     }
   ],
   "staticData": {
     "node:Schedule Trigger": {
       "recurrencyRules": [],
-      "recurrenceRules": []
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
     }
   },
   "tags": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "id": "9",
-      "name": "Platform"
+      "name": "Platform",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "triggerCount": 1,
