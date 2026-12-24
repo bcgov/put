@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-24T22:01:23.451Z",
-    "createdAt": "2026-06-24T22:01:21.593Z",
     "versionId": "7867ccb6-f251-4924-af4c-a870e3bb4a98",
     "workflowId": "73",
     "nodes": [
@@ -472,10 +470,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version 7867ccb6",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-06-24T22:01:21.593Z",
+    "updatedAt": "2026-06-24T22:01:23.451Z"
   },
   "activeVersionId": "7867ccb6-f251-4924-af4c-a870e3bb4a98",
   "connections": {
@@ -618,6 +619,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Patroni KLAB (Crunchy)",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -958,26 +960,26 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-05-11T18:10:35.168Z",
-      "createdAt": "2023-05-11T18:10:35.168Z",
       "role": "workflow:owner",
       "workflowId": "73",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-05-11T18:10:35.168Z",
+      "updatedAt": "2023-05-11T18:10:35.168Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.792Z",
-      "createdAt": "2023-04-28T17:02:25.792Z",
       "id": "3",
-      "name": "PUT"
+      "name": "PUT",
+      "createdAt": "2023-04-28T17:02:25.792Z",
+      "updatedAt": "2023-04-28T17:02:25.792Z"
     },
     {
-      "updatedAt": "2023-04-28T17:06:56.029Z",
-      "createdAt": "2023-04-28T17:06:56.029Z",
       "id": "4",
-      "name": "Test"
+      "name": "Test",
+      "createdAt": "2023-04-28T17:06:56.029Z",
+      "updatedAt": "2023-04-28T17:06:56.029Z"
     }
   ],
   "triggerCount": 0,
