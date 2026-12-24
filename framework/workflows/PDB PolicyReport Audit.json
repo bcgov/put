@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-12-08T20:20:37.500Z",
-    "createdAt": "2026-12-08T20:20:37.500Z",
     "versionId": "78af91ab-7b6d-4c8b-abfa-ec22f8cd857c",
     "workflowId": "MyLWZYC29Xl3S2SC",
     "nodes": [
@@ -390,10 +388,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-12-08T20:20:37.500Z",
+    "updatedAt": "2026-12-08T20:20:37.500Z"
   },
   "activeVersionId": "78af91ab-7b6d-4c8b-abfa-ec22f8cd857c",
   "connections": {
@@ -571,6 +572,7 @@
   "isArchived": false,
   "meta": null,
   "name": "PDB PolicyReport Audit",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -794,11 +796,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2026-09-16T21:47:44.742Z",
-      "createdAt": "2026-09-16T21:47:44.742Z",
       "role": "workflow:owner",
       "workflowId": "MyLWZYC29Xl3S2SC",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2026-09-16T21:47:44.742Z",
+      "updatedAt": "2026-09-16T21:47:44.742Z"
     }
   ],
   "staticData": {
