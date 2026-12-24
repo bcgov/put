@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-22T20:34:33.111Z",
-    "createdAt": "2026-06-22T20:34:30.559Z",
     "versionId": "f2fe97cc-8a27-4c53-be9c-9e73bd192cd6",
     "workflowId": "bWQtIKtPc4qve6cX",
     "nodes": [
@@ -177,10 +175,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version f2fe97cc",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-06-22T20:34:30.559Z",
+    "updatedAt": "2026-06-22T20:34:33.111Z"
   },
   "activeVersionId": "f2fe97cc-8a27-4c53-be9c-9e73bd192cd6",
   "connections": {
@@ -247,6 +248,7 @@
     "templateCredsSetupCompleted": true
   },
   "name": "StatusCake Error Budget",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -369,11 +371,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2026-03-03T21:35:43.771Z",
-      "createdAt": "2026-03-03T21:35:43.771Z",
       "role": "workflow:owner",
       "workflowId": "bWQtIKtPc4qve6cX",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2026-03-03T21:35:43.771Z",
+      "updatedAt": "2026-03-03T21:35:43.771Z"
     }
   ],
   "staticData": null,
