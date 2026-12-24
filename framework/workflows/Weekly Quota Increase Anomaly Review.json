@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-12-08T20:20:38.046Z",
-    "createdAt": "2026-12-08T20:20:38.046Z",
     "versionId": "0b2675dc-769a-4364-a782-13d293025209",
     "workflowId": "TkQ55SJKQDAuMXtO",
     "nodes": [
@@ -806,10 +804,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-12-08T20:20:38.046Z",
+    "updatedAt": "2026-12-08T20:20:38.046Z"
   },
   "activeVersionId": "0b2675dc-769a-4364-a782-13d293025209",
   "connections": {
@@ -1053,6 +1054,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Weekly Quota Increase Anomaly Review",
+  "nodeGroups": [],
   "nodes": [
     {
       "id": "5ef70797-80e9-41f9-a800-53cdb4349afc",
@@ -1629,11 +1631,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2026-12-08T17:38:02.702Z",
-      "createdAt": "2026-12-08T17:38:02.702Z",
       "role": "workflow:owner",
       "workflowId": "TkQ55SJKQDAuMXtO",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2026-12-08T17:38:02.702Z",
+      "updatedAt": "2026-12-08T17:38:02.702Z"
     }
   ],
   "staticData": {
