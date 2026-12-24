@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-01-02T21:58:50.283Z",
-    "createdAt": "2026-01-02T21:58:48.449Z",
     "versionId": "49142ebc-e572-45d1-92ef-d1fb81cd5b7e",
     "workflowId": "27",
     "nodes": [
@@ -272,10 +270,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version 49142ebc",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-01-02T21:58:48.449Z",
+    "updatedAt": "2026-01-02T21:58:50.283Z"
   },
   "activeVersionId": "49142ebc-e572-45d1-92ef-d1fb81cd5b7e",
   "connections": {
@@ -380,6 +381,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Trigger N8N image build on Version Change",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -558,11 +560,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "27",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": {
@@ -573,16 +575,16 @@
   },
   "tags": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "id": "10",
-      "name": "Utility"
+      "name": "Utility",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     },
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "id": "9",
-      "name": "Platform"
+      "name": "Platform",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "triggerCount": 0,
