@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-06-22T22:42:49.086Z",
-    "createdAt": "2026-06-22T22:42:47.134Z",
     "versionId": "c80cd17d-9ac2-44d3-b6ae-0e2d46612936",
     "workflowId": "X9Y6XibaUrfd3MS3",
     "nodes": [
@@ -177,10 +175,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version c80cd17d",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-06-22T22:42:47.134Z",
+    "updatedAt": "2026-06-22T22:42:49.086Z"
   },
   "activeVersionId": "c80cd17d-9ac2-44d3-b6ae-0e2d46612936",
   "connections": {
@@ -245,6 +246,7 @@
   "isArchived": false,
   "meta": null,
   "name": "StatusCake Uptime Percentage",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -367,11 +369,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2026-06-09T00:22:01.788Z",
-      "createdAt": "2026-06-09T00:22:01.788Z",
       "role": "workflow:owner",
       "workflowId": "X9Y6XibaUrfd3MS3",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2026-06-09T00:22:01.788Z",
+      "updatedAt": "2026-06-09T00:22:01.788Z"
     }
   ],
   "staticData": null,
