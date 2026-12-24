@@ -176,6 +176,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Clab PVC check",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -499,11 +500,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-06-01T20:54:11.516Z",
-      "createdAt": "2023-06-01T20:54:11.516Z",
       "role": "workflow:owner",
       "workflowId": "76",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-06-01T20:54:11.516Z",
+      "updatedAt": "2023-06-01T20:54:11.516Z"
     }
   ],
   "staticData": {
