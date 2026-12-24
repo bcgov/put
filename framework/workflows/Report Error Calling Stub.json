@@ -42,6 +42,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Report Error Calling Stub",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -150,26 +151,26 @@
   "settings": {},
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "16",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
-      "id": "6",
-      "name": "Example"
+      "id": "1",
+      "name": "Common Component",
+      "createdAt": "2023-04-28T17:02:25.753Z",
+      "updatedAt": "2023-04-28T17:02:25.753Z"
     },
     {
-      "updatedAt": "2023-04-28T17:02:25.753Z",
-      "createdAt": "2023-04-28T17:02:25.753Z",
-      "id": "1",
-      "name": "Common Component"
+      "id": "6",
+      "name": "Example",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "triggerCount": 0,
