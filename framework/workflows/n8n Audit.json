@@ -42,6 +42,7 @@
   "isArchived": false,
   "meta": null,
   "name": "n8n Audit",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -115,11 +116,11 @@
   "settings": {},
   "shared": [
     {
-      "updatedAt": "2023-05-27T00:27:03.814Z",
-      "createdAt": "2023-05-27T00:27:03.814Z",
       "role": "workflow:owner",
       "workflowId": "75",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-05-27T00:27:03.814Z",
+      "updatedAt": "2023-05-27T00:27:03.814Z"
     }
   ],
   "staticData": null,
