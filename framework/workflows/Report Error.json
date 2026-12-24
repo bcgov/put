@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-05-11T22:08:09.743Z",
-    "createdAt": "2026-05-11T22:08:08.278Z",
     "versionId": "ece08a69-7e16-461f-bd5d-a97537047c05",
     "workflowId": "17",
     "nodes": [
@@ -132,10 +130,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version ece08a69",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-05-11T22:08:08.278Z",
+    "updatedAt": "2026-05-11T22:08:09.743Z"
   },
   "activeVersionId": "ece08a69-7e16-461f-bd5d-a97537047c05",
   "connections": {
@@ -172,6 +173,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Report Error",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -276,20 +278,20 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "17",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-28T17:02:25.753Z",
-      "createdAt": "2023-04-28T17:02:25.753Z",
       "id": "1",
-      "name": "Common Component"
+      "name": "Common Component",
+      "createdAt": "2023-04-28T17:02:25.753Z",
+      "updatedAt": "2023-04-28T17:02:25.753Z"
     }
   ],
   "triggerCount": 0,
