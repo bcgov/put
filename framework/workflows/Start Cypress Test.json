@@ -31,6 +31,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Start Cypress Test",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {},
@@ -113,26 +114,26 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-05-04T18:40:42.634Z",
-      "createdAt": "2023-05-04T18:40:42.634Z",
       "role": "workflow:owner",
       "workflowId": "67",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-05-04T18:40:42.634Z",
+      "updatedAt": "2023-05-04T18:40:42.634Z"
     }
   ],
   "staticData": null,
   "tags": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
+      "id": "5",
+      "name": "Template",
       "createdAt": "2023-04-29T00:07:24.473Z",
-      "id": "6",
-      "name": "Example"
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     },
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
+      "id": "6",
+      "name": "Example",
       "createdAt": "2023-04-29T00:07:24.473Z",
-      "id": "5",
-      "name": "Template"
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "triggerCount": 0,
