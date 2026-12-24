@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2025-12-23T22:20:38.124Z",
-    "createdAt": "2025-12-23T22:20:38.124Z",
     "versionId": "fcfff655-e21d-42c1-92fe-959ee79ebc7c",
     "workflowId": "30",
     "nodes": [
@@ -197,10 +195,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "system migration",
     "name": null,
     "description": null,
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2025-12-23T22:20:38.124Z",
+    "updatedAt": "2025-12-23T22:20:38.124Z"
   },
   "activeVersionId": "fcfff655-e21d-42c1-92fe-959ee79ebc7c",
   "connections": {
@@ -276,6 +277,7 @@
   "isArchived": false,
   "meta": null,
   "name": "Let it Fail",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -408,11 +410,11 @@
   },
   "shared": [
     {
-      "updatedAt": "2023-04-29T00:07:24.473Z",
-      "createdAt": "2023-04-29T00:07:24.473Z",
       "role": "workflow:owner",
       "workflowId": "30",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2023-04-29T00:07:24.473Z",
+      "updatedAt": "2023-04-29T00:07:24.473Z"
     }
   ],
   "staticData": {
