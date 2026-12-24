@@ -1,8 +1,6 @@
 {
   "active": true,
   "activeVersion": {
-    "updatedAt": "2026-04-23T17:56:02.213Z",
-    "createdAt": "2026-04-23T17:56:00.420Z",
     "versionId": "cb937d34-3ca6-4c0b-9252-73c4fee36c68",
     "workflowId": "RN5FzbrRxYYrFjs9",
     "nodes": [
@@ -517,10 +515,13 @@
         ]
       }
     },
+    "nodeGroups": [],
     "authors": "Billy li",
     "name": "Version cb937d34",
     "description": "",
-    "autosaved": false
+    "autosaved": false,
+    "createdAt": "2026-04-23T17:56:00.420Z",
+    "updatedAt": "2026-04-23T17:56:02.213Z"
   },
   "activeVersionId": "cb937d34-3ca6-4c0b-9252-73c4fee36c68",
   "connections": {
@@ -723,6 +724,7 @@
     "templateCredsSetupCompleted": true
   },
   "name": "Error Budget Daily Writer(depercated)",
+  "nodeGroups": [],
   "nodes": [
     {
       "parameters": {
@@ -1032,17 +1034,20 @@
   },
   "shared": [
     {
-      "updatedAt": "2026-04-22T19:41:04.119Z",
-      "createdAt": "2026-04-22T19:41:04.119Z",
       "role": "workflow:owner",
       "workflowId": "RN5FzbrRxYYrFjs9",
-      "projectId": "8TL7f7Zh5T94reb3"
+      "projectId": "8TL7f7Zh5T94reb3",
+      "createdAt": "2026-04-22T19:41:04.119Z",
+      "updatedAt": "2026-04-22T19:41:04.119Z"
     }
   ],
   "staticData": {
     "node:Schedule Trigger": {
       "recurrenceRules": [
-        21
+        6
+      ],
+      "recurrenceRuleSignatures": [
+        "hours:3"
       ]
     }
   },
